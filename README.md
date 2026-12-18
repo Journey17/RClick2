@@ -11,9 +11,8 @@
 [![macOS 15.6+](https://img.shields.io/badge/macOS-15.6%2B-green)](https://www.apple.com/macos/)
 [![Xcode 26+](https://img.shields.io/badge/Xcode-26%2B-blue)](https://developer.apple.com/xcode/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
-[![macOS Build](https://github.com/Journey17/RClick2/actions/workflows/macos-build.yml/badge.svg)](https://github.com/Journey17/RClick2/actions/workflows/macos-build.yml)
 
-基于 [wflixu/RClick](https://github.com/wflixu/RClick) 的 fork，在保留原有全部功能的基础上，新增了「剪切」和「移动到…」两个文件移动动作，并接入了 GitHub Actions 的 macOS 构建流水线。
+基于 [wflixu/RClick](https://github.com/wflixu/RClick) 的 fork，在保留原有全部功能的基础上，新增了「剪切」和「移动到…」两个文件移动动作。
 
 </div>
 
@@ -50,17 +49,7 @@
 
 ![RClick 截图](./images/rclick-v2.0.1-screenshot.png)
 
-## 📦 获取与构建
-
-### GitHub Actions 构建产物
-
-仓库内置了 macOS 构建工作流，每次 push 到 `main` 或手动触发 `workflow_dispatch` 时会自动执行：
-
-1. 打开 [Actions → macOS Build](https://github.com/Journey17/RClick2/actions/workflows/macos-build.yml)
-2. 选择最近一次成功的运行
-3. 在页面底部的 **Artifacts** 中下载 `RClick-macOS-unsigned`
-
-产物是 **未签名、未公证** 的 Release 构建（arm64，`CODE_SIGNING_ALLOWED=NO`），适合验证编译/测试结果。直接运行可能被 Gatekeeper 拦截，且沙盒 App Group 需要 provisioning profile 支持，启动时可能报共享数据库不可用 —— 要得到可正常安装的版本请使用下面的本地签名构建或配置 `release.yml` 所需的 Apple Developer secrets。
+## 📦 安装与构建
 
 ### 本地构建（Xcode）
 
@@ -118,10 +107,6 @@ RClick2 采用双进程架构：
 
 ```
 RClick2/
-├── .github/workflows/
-│   ├── pr-build.yml          # PR：构建 + 单元测试
-│   ├── macos-build.yml       # push main / 手动：Release 构建 + 测试 + 上传产物
-│   └── release.yml           # 推送 v* 标签：签名、公证、DMG/ZIP、GitHub Release
 ├── RClick/                   # 主程序
 │   ├── Runtime/              # ActionService、FileMover（Move 计划/执行）、ConfigService、MenuService 等
 │   ├── Model/                # SwiftData 实体
@@ -155,16 +140,6 @@ RClick2/
 ```bash
 python3 scripts/check-localization.py --languages en es fr ja zh-Hans
 ```
-
-### CI / CD
-
-| 工作流 | 触发条件 | 内容 |
-|---|---|---|
-| `pr-build.yml` | Pull Request（`main` / `dev`） | 无签名 arm64 构建 + `RClickTests` 单元测试 |
-| `macos-build.yml` | Push `main`、`workflow_dispatch` | 无签名 Release 构建 + 单元测试 + 上传 `RClick-macOS-unsigned` artifact |
-| `release.yml` | 推送 `v*` 标签 | Developer ID 签名、公证、生成 DMG / `.app.zip` / `.sha256` 并创建 GitHub Release |
-
-`release.yml` 需要配置 Apple Developer 相关 secrets：`MACOS_CERT_P12`、`MACOS_CERT_PASSWORD`、`MACOS_APP_PROVISIONING_PROFILE`、`MACOS_EXTENSION_PROVISIONING_PROFILE`、`APPLE_TEAM_ID`、`NOTARY_KEY_ID`、`NOTARY_ISSUER_ID`、`NOTARY_PRIVATE_KEY`。
 
 ## 📄 上游与许可
 
