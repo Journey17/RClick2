@@ -26,7 +26,7 @@ final class BookmarkManager: ObservableObject {
     private var isPrompting = false
 
     private let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "RClick",
+        subsystem: Bundle.main.bundleIdentifier ?? "RClick2",
         category: "BookmarkManager"
     )
 
@@ -127,7 +127,7 @@ final class BookmarkManager: ObservableObject {
         defer { isPrompting = false }
 
         let panel = NSOpenPanel()
-        panel.message = AppLocalization.localized("RClick needs access to this folder to delete, create, and modify files. Choose this folder or a broader parent folder to cover its subfolders. You can manage these grants in Settings → Folder Permissions.")
+        panel.message = AppLocalization.localized("RClick2 needs access to this folder to delete, create, and modify files. Choose this folder or a broader parent folder to cover its subfolders. You can manage these grants in Settings → Folder Permissions.")
         panel.prompt = AppLocalization.localized("Grant Access")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
@@ -212,7 +212,7 @@ final class BookmarkManager: ObservableObject {
         defer { isPrompting = false }
 
         let panel = NSOpenPanel()
-        panel.message = AppLocalization.localized("Choose a folder for RClick to access.")
+        panel.message = AppLocalization.localized("Choose a folder for RClick2 to access.")
         panel.prompt = AppLocalization.localized("Grant Access")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true

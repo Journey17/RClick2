@@ -50,7 +50,7 @@ enum SingleInstanceGuard {
         if let winner = peers(bundleID: bundleID, excluding: current.pid)
             .first(where: { !shouldKeepSelf(current: current, other: $0) })
         {
-            print("Another RClick instance (pid=\(winner.pid) version=\(winner.version)) should keep running; quitting this one")
+            print("Another RClick2 instance (pid=\(winner.pid) version=\(winner.version)) should keep running; quitting this one")
             NSApp.terminate(nil)
             return false
         }
@@ -70,7 +70,7 @@ enum SingleInstanceGuard {
                 let hasWinner = peers(bundleID: bundleID, excluding: current.pid)
                     .contains { !shouldKeepSelf(current: current, other: $0) }
                 if hasWinner {
-                    print("A newer RClick instance appeared; quitting this one")
+                    print("A newer RClick2 instance appeared; quitting this one")
                     NSApp.terminate(nil)
                     return
                 }

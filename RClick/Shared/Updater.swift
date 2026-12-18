@@ -307,8 +307,11 @@ class UpdateManager: ObservableObject {
             return
         }
         
-        // 查找 .app.zip 附件
-        guard let appZipAsset = release.assets.first(where: { $0.name.lowercased().hasSuffix(".app.zip") }) else {
+        // 查找 .app.zip 附件（本仓库的发布包使用 .zip 后缀，也一并接受）
+        guard let appZipAsset = release.assets.first(where: {
+            let name = $0.name.lowercased()
+            return name.hasSuffix(".app.zip") || name.hasSuffix(".zip")
+        }) else {
             updateError = AppLocalization.localized("No .app.zip application package was found.")
             print("没有可用的更新")
             return
@@ -438,7 +441,7 @@ class UpdateManager: ObservableObject {
     @MainActor
     private func requestApplicationsFolderAccess() async throws {
         let openPanel = NSOpenPanel()
-        openPanel.message = AppLocalization.localized("RClick needs permission to install the update into your Applications folder.")
+        openPanel.message = AppLocalization.localized("RClick2 needs permission to install the update into your Applications folder.")
         openPanel.prompt = AppLocalization.localized("Grant Permission")
         openPanel.canChooseFiles = false
         openPanel.canChooseDirectories = true
@@ -535,7 +538,7 @@ class UpdateManager: ObservableObject {
     private func showAppStoreUpdateAlert() {
         let alert = NSAlert()
         alert.messageText = AppLocalization.localized("Update via Mac App Store")
-        alert.informativeText = AppLocalization.localized("RClick is installed from the Mac App Store. Please update it from the App Store.")
+        alert.informativeText = AppLocalization.localized("RClick2 is installed from the Mac App Store. Please update it from the App Store.")
         alert.addButton(withTitle: AppLocalization.localized("Open App Store"))
         alert.addButton(withTitle: AppLocalization.localized("Later"))
         if alert.runModal() == .alertFirstButtonReturn {
@@ -566,7 +569,7 @@ class UpdateManager: ObservableObject {
     private func launchNewApplicationAndExit() {
         let fileManager = FileManager.default
         let applicationsURL = fileManager.urls(for: .applicationDirectory, in: .localDomainMask).first!
-        let currentAppName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "RClick"
+        let currentAppName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "RClick2"
         let newAppURL = applicationsURL.appendingPathComponent("\(currentAppName).app")
 
         let configuration = NSWorkspace.OpenConfiguration()
@@ -578,7 +581,7 @@ class UpdateManager: ObservableObject {
                     print("启动新应用失败：\(error)")
                     self.presentUpdateAlert(
                         title: AppLocalization.localized("Update Installed"),
-                        message: AppLocalization.localized("The updated application could not be opened. Please start RClick manually.")
+                        message: AppLocalization.localized("The updated application could not be opened. Please start RClick2 manually.")
                     )
                     return
                 }

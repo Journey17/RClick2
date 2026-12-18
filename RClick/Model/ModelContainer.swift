@@ -51,7 +51,7 @@ class SharedDataManager {
     static let appGroupIdentifier = Constants.suitName
 
     private static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "RClick",
+        subsystem: Bundle.main.bundleIdentifier ?? "RClick2",
         category: "ModelContainer"
     )
 
@@ -98,7 +98,7 @@ class SharedDataManager {
             return (appGroupContainer.appendingPathComponent("RClickDatabase.sqlite"), true)
         }
         let base = applicationSupportDirectory ?? FileManager.default.temporaryDirectory
-        let directory = base.appendingPathComponent("RClick", isDirectory: true)
+        let directory = base.appendingPathComponent("RClick2", isDirectory: true)
         return (directory.appendingPathComponent("RClickDatabase.sqlite"), false)
     }
 

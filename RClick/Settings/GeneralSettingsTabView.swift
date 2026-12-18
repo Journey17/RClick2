@@ -118,7 +118,7 @@ struct GeneralSettingsTabView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(String(
                         format: AppLocalization.localized(
-                            "Finder extension: enable \"RClick\" under System Settings > General > Login Items & Extensions > %@."
+                            "Finder extension: enable \"RClick2\" under System Settings > General > Login Items & Extensions > %@."
                         ),
                         SystemSettingsNaming.finderExtensionRow
                     ))
@@ -249,7 +249,7 @@ struct GeneralSettingsTabView: View {
     private func exportSettings() {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.json]
-        savePanel.nameFieldStringValue = "RClick-Settings.json"
+        savePanel.nameFieldStringValue = "RClick2-Settings.json"
         savePanel.canCreateDirectories = true
         savePanel.begin { response in
             guard response == .OK, let url = savePanel.url else { return }
@@ -286,7 +286,7 @@ struct GeneralSettingsTabView: View {
                     guard backup.schemaVersion == SettingsBackup.currentSchemaVersion else {
                         presentError(
                             title: "Import Failed",
-                            message: AppLocalization.localized("The file is not a valid RClick settings backup.")
+                            message: AppLocalization.localized("The file is not a valid RClick2 settings backup.")
                         )
                         return
                     }
@@ -297,7 +297,7 @@ struct GeneralSettingsTabView: View {
                     logger.error("import settings failed: \(error.localizedDescription)")
                     presentError(
                         title: "Import Failed",
-                        message: AppLocalization.localized("The file is not a valid RClick settings backup.")
+                        message: AppLocalization.localized("The file is not a valid RClick2 settings backup.")
                     )
                 }
             }
@@ -344,7 +344,7 @@ struct GeneralSettingsTabView: View {
     private func exportLogs() {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.plainText]
-        savePanel.nameFieldStringValue = "RClick-Logs.txt"
+        savePanel.nameFieldStringValue = "RClick2-Logs.txt"
         savePanel.canCreateDirectories = true
         savePanel.begin { response in
             guard response == .OK, let url = savePanel.url else { return }
@@ -363,7 +363,7 @@ struct GeneralSettingsTabView: View {
 
     /// 只导主程序当前进程的日志。Finder 扩展是独立进程，需要系统日志权限，这里不碰。
     private static func collectLogs() throws -> String {
-        let subsystem = Bundle.main.bundleIdentifier ?? "cn.wflixu.RClick"
+        let subsystem = Bundle.main.bundleIdentifier ?? "com.journey17.RClick2"
         let store = try OSLogStore(scope: .currentProcessIdentifier)
         let formatter = ISO8601DateFormatter()
         var lines: [String] = []

@@ -31,7 +31,7 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Build RClick (Release)
+      - name: Build RClick2 (Release)
         run: |
           set -euo pipefail
           xcodebuild build \
@@ -66,14 +66,14 @@ jobs:
       - name: Ad-hoc Sign App
         run: |
           set -euo pipefail
-          APP_PATH=$(find build -name "RClick.app" -type d -path "*/Products/Release/*" | head -n 1)
+          APP_PATH=$(find build -name "RClick2.app" -type d -path "*/Products/Release/*" | head -n 1)
           if [ -z "$APP_PATH" ]; then
-            echo "Error: RClick.app not found in build output"
+            echo "Error: RClick2.app not found in build output"
             exit 1
           fi
           echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
           echo "Found app at: $APP_PATH"
-          lipo -info "$APP_PATH/Contents/MacOS/RClick" || true
+          lipo -info "$APP_PATH/Contents/MacOS/RClick2" || true
 
           # Local builds have no App Group provisioning profile. Strip the app-group
           # entitlement; the app falls back to a local store when the container is missing.
@@ -99,10 +99,10 @@ jobs:
           mkdir -p artifact
           if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME}"
-            NAME="RClick-v${VERSION}"
-            echo "RELEASE_TITLE=${VERSION}" >> "$GITHUB_ENV"
+            NAME="RClick2-v${VERSION}"
+            echo "RELEASE_TITLE=RClick2 ${VERSION}" >> "$GITHUB_ENV"
           else
-            NAME="RClick"
+            NAME="RClick2"
           fi
           echo "PACKAGE_NAME=$NAME" >> "$GITHUB_ENV"
 
@@ -110,9 +110,9 @@ jobs:
 
           rm -rf dmg-staging
           mkdir -p dmg-staging
-          ditto "$APP_PATH" "dmg-staging/RClick.app"
+          ditto "$APP_PATH" "dmg-staging/RClick2.app"
           ln -s /Applications dmg-staging/Applications
-          hdiutil create -volname "RClick" -srcfolder dmg-staging -ov -format UDZO "artifact/${NAME}.dmg"
+          hdiutil create -volname "RClick2" -srcfolder dmg-staging -ov -format UDZO "artifact/${NAME}.dmg"
           rm -rf dmg-staging
 
           (cd artifact && shasum -a 256 "${NAME}.zip" > "${NAME}.zip.sha256" && shasum -a 256 "${NAME}.dmg" > "${NAME}.dmg.sha256")
@@ -121,7 +121,7 @@ jobs:
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RClick-macOS
+          name: RClick2-macOS
           path: |
             artifact/*.zip
             artifact/*.dmg
@@ -137,7 +137,7 @@ jobs:
           prerelease: false
           generate_release_notes: false
           body: |
-            ## RClick ${{ env.RELEASE_TITLE }}
+            ## ${{ env.RELEASE_TITLE }}
 
             Ad-hoc signed local build of RClick2 for Apple silicon (`arm64`, macOS 15.6+). Built from this tag with all unit tests passing.
 
@@ -148,17 +148,17 @@ jobs:
 
             ### Installation
             1. Download and open `${{ env.PACKAGE_NAME }}.dmg` (or unzip `${{ env.PACKAGE_NAME }}.zip`)
-            2. Drag **RClick** into **Applications**
-            3. First launch only: right-click **RClick.app** in Applications and choose **Open**, or run:
+            2. Drag **RClick2** into **Applications**
+            3. First launch only: right-click **RClick2.app** in Applications and choose **Open**, or run:
                ```bash
-               xattr -dr com.apple.quarantine /Applications/RClick.app
+               xattr -dr com.apple.quarantine /Applications/RClick2.app
                ```
             4. Enable the Finder extension in **System Settings → Privacy & Security → Extensions → Added Extensions**
 
             ### Important notes
             - This build is **ad-hoc signed, not notarized**. macOS will warn about an unidentified developer on first launch; the steps above bypass that for local use.
             - There is no Apple provisioning profile for the App Group, so this build stores its configuration locally in Application Support and standard defaults instead of the shared App Group container.
-            - The bundle identifier is still `cn.wflixu.RClick`, the same as upstream RClick — do not install both at once.
+            - This fork uses its own bundle identifier `com.journey17.RClick2` (upstream RClick uses `cn.wflixu.RClick`).
           files: |
             artifact/${{ env.PACKAGE_NAME }}.dmg
             artifact/${{ env.PACKAGE_NAME }}.zip

@@ -15,7 +15,7 @@ class DataMigrationManager {
     static let shared = DataMigrationManager()
 
     private let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "RClick",
+        subsystem: Bundle.main.bundleIdentifier ?? "RClick2",
         category: "DataMigration"
     )
 

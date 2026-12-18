@@ -15,7 +15,7 @@ import os
 nonisolated enum AppLocalization {
     static let tableName = "Localizable"
 
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "RClick", category: "l10n")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "RClick2", category: "l10n")
 
     /// Resolve only against the current process's catalog. A sentinel distinguishes
     /// missing keys from valid translations whose value is identical to the key.

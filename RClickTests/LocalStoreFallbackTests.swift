@@ -29,6 +29,6 @@ struct LocalStoreFallbackTests {
         )
 
         #expect(!location.usesAppGroup)
-        #expect(location.url.path == "/tmp/support/RClick/RClickDatabase.sqlite")
+        #expect(location.url.path == "/tmp/support/RClick2/RClickDatabase.sqlite")
     }
 }

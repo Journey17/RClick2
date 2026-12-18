@@ -127,7 +127,7 @@ extension LaunchAtLogin {
             case .requiresApproval:
                 return "Launch at login is pending approval in System Settings"
             case .notRegistered, .notFound:
-                return "Launch at login requires RClick to be installed in /Applications"
+                return "Launch at login requires RClick2 to be installed in /Applications"
             @unknown default:
                 return nil
             }

@@ -63,7 +63,7 @@ open RClick.xcodeproj
 
 - 需要 **Xcode 26+** 与 **macOS 15.6+**
 - 选择 **RClick** scheme 后按 ⌘B 构建，FinderSync 扩展会自动注册
-- 工程当前沿用上游的 Bundle ID（`cn.wflixu.RClick`）、App Group（`group.cn.wflixu.RClick`）与 Team ID；使用自己的签名账号构建时请一并替换为自己的标识
+- 工程使用本仓库自己的 Bundle ID（`com.journey17.RClick2`）、扩展 Bundle ID（`com.journey17.RClick2.FinderSyncExt`）与 App Group（`group.com.journey17.RClick2`）；如你的签名账号需要其他标识，请一并替换对应的 Team ID
 
 命令行构建与测试：
 
@@ -78,9 +78,9 @@ xcodebuild test -project RClick.xcodeproj -scheme RClick -destination 'platform=
 
 ### 首次使用
 
-1. 把 `RClick.app` 拖入「应用程序」并启动
+1. 把 `RClick2.app` 拖入「应用程序」并启动
 2. 在 **系统设置 → 隐私与安全性 → 扩展 → 添加的扩展** 中启用 Finder 扩展
-3. 在 Finder 中右键即可看到 RClick 菜单
+3. 在 Finder 中右键即可看到 RClick2 菜单
 
 ### 权限说明
 
@@ -116,7 +116,7 @@ RClick2/
 │   └── Shared/               # BookmarkManager、Updater、LaunchAtLogin 等
 ├── FinderSyncExt/            # Finder Sync 扩展
 ├── Shared/                   # 双进程共享代码
-├── RClickTests/              # Swift Testing 单元测试（14 个文件，59 个用例）
+├── RClickTests/              # Swift Testing 单元测试（15 个文件，61 个用例）
 ├── scripts/                  # check-localization.py
 ├── specs/                    # 设计与契约文档
 └── RClick.xcodeproj

@@ -242,7 +242,7 @@ struct ExtensionToMainMessage: Codable {
 
 /// Logger for Messager operations
 private let logger = Logger(
-    subsystem: Bundle.main.bundleIdentifier ?? "RClick",
+    subsystem: Bundle.main.bundleIdentifier ?? "RClick2",
     category: "Messager"
 )
 

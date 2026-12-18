@@ -37,7 +37,7 @@ A fork of [wflixu/RClick](https://github.com/wflixu/RClick) that keeps all exist
 
 - **Open with External App** — Open files or directories with any installed application, with support for custom arguments and environment variables. Ships with presets for popular editors, terminals and IDEs, per-app visibility for the toolbar and context menus, and none/simple/original icon styles.
 - **Copy Path / Copy File Name** — Copy the full paths or just the file names of all selected items to the clipboard, one per line. Copy Path keeps working when the main app is offline.
-- **Delete Direct** — Delete files or folders directly, bypassing Trash. RClick asks for confirmation first; hold **Option** while choosing the action to skip it.
+- **Delete Direct** — Delete files or folders directly, bypassing Trash. RClick2 asks for confirmation first; hold **Option** while choosing the action to skip it.
 - **Hide / Unhide** — Toggle file visibility in Finder.
 - **AirDrop** — Share files instantly via AirDrop.
 - **Create New Files** — Generate new files from templates directly in Finder. Supports `.txt`, `.json`, `.md`, `.docx`, `.pptx`, `.xlsx`, as well as Apple iWork formats: `.pages`, `.key`, `.numbers`. Newly created files open in rename mode (requires Accessibility permission).
@@ -63,7 +63,7 @@ open RClick.xcodeproj
 
 - Requires **Xcode 26+** and **macOS 15.6+**
 - Select the **RClick** scheme and press ⌘B to build; the FinderSync extension is registered automatically
-- The project currently keeps the upstream Bundle ID (`cn.wflixu.RClick`), App Group (`group.cn.wflixu.RClick`) and Team ID. Replace them with your own identifiers when building with your signing account
+- The project uses its own Bundle ID (`com.journey17.RClick2`), extension Bundle ID (`com.journey17.RClick2.FinderSyncExt`) and App Group (`group.com.journey17.RClick2`). Replace them and the Team ID if your signing account requires different identifiers
 
 Command-line build and tests:
 
@@ -78,15 +78,15 @@ xcodebuild test -project RClick.xcodeproj -scheme RClick -destination 'platform=
 
 ### First use
 
-1. Drag `RClick.app` into Applications and launch it
+1. Drag `RClick2.app` into Applications and launch it
 2. Enable the Finder extension in **System Settings → Privacy & Security → Extensions → Added Extensions**
-3. Right-click in Finder to open the RClick menu
+3. Right-click in Finder to open the RClick2 menu
 
 ### Permissions
 
 | Permission | Purpose |
 |---|---|
-| **Folder Access** | Per-folder authorization under App Sandbox (`security-scoped bookmark`). RClick prompts the first time an unauthorized folder is needed for delete, hide, move and similar operations; granted folders can be managed in Settings |
+| **Folder Access** | Per-folder authorization under App Sandbox (`security-scoped bookmark`). RClick2 prompts the first time an unauthorized folder is needed for delete, hide, move and similar operations; granted folders can be managed in Settings |
 | **Accessibility** | Automatically starts renaming a newly created file in Finder; everything else works without it |
 | **Finder Extension** | Must be enabled in System Settings before the context menu appears |
 
@@ -116,7 +116,7 @@ RClick2/
 │   └── Shared/               # BookmarkManager, Updater, LaunchAtLogin, …
 ├── FinderSyncExt/            # Finder Sync extension
 ├── Shared/                   # Code shared by both processes
-├── RClickTests/              # Swift Testing unit tests (14 files, 59 tests)
+├── RClickTests/              # Swift Testing unit tests (15 files, 61 tests)
 ├── scripts/                  # check-localization.py
 ├── specs/                    # Design and contract docs
 └── RClick.xcodeproj

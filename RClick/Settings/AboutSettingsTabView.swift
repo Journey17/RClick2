@@ -68,7 +68,7 @@ struct AboutSettingsTabView: View {
                     .foregroundStyle(updateStatus.color)
             }
         } footer: {
-            Text(appLocalized: "RClick is a right-click menu extension that allows you to add applications for opening folders and includes some common actions.")
+            Text(appLocalized: "RClick2 is a right-click menu extension that allows you to add applications for opening folders and includes some common actions.")
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -162,7 +162,7 @@ struct AboutSettingsTabView: View {
                         .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 16, height: 16)
-                    Text(AppLocalization.localized("RClick on GitHub"))
+                    Text(AppLocalization.localized("RClick2 on GitHub"))
                 }
             }
 
@@ -252,5 +252,5 @@ struct AboutSettingsTabView: View {
 
 #Preview {
     AboutSettingsTabView()
-        .environmentObject(UpdateManager(owner: "wflixu", repo: "RClick", currentVersion: "1.0.0"))
+        .environmentObject(UpdateManager(owner: "Journey17", repo: "RClick2", currentVersion: "1.0.0"))
 }

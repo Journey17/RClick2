@@ -229,7 +229,7 @@ final class ActionService {
         var isDestinationDirectory: ObjCBool = false
         guard fm.fileExists(atPath: destinationURL.path, isDirectory: &isDestinationDirectory),
               isDestinationDirectory.boolValue else {
-            showAlert(AppLocalization.localized("RClick cannot access the destination folder."))
+            showAlert(AppLocalization.localized("RClick2 cannot access the destination folder."))
             return
         }
 
@@ -238,7 +238,7 @@ final class ActionService {
             permission.saveBookmark(for: destinationDir)
         }
         guard permission.hasAccess(to: destinationDir) else {
-            showAlert(AppLocalization.localized("RClick cannot access the destination folder."))
+            showAlert(AppLocalization.localized("RClick2 cannot access the destination folder."))
             return
         }
 
@@ -675,7 +675,7 @@ final class ActionService {
         alert.messageText = AppLocalization.localized("Auto-Rename Needs Permission")
         alert.informativeText = String(
             format: AppLocalization.localized(
-                "RClick needs \"%@\" permission to rename a newly created file automatically. Enable it for the RClick app in System Settings > %@."
+                "RClick2 needs \"%@\" permission to rename a newly created file automatically. Enable it for the RClick2 app in System Settings > %@."
             ),
             SystemSettingsNaming.accessibilitySection,
             SystemSettingsNaming.privacySecuritySection

@@ -17,11 +17,11 @@ jobs:
     name: Build, Sign, Notarize & Release
     runs-on: macos-latest
     env:
-      APP_NAME: RClick
-      APP_BUNDLE_ID: cn.wflixu.RClick
+      APP_NAME: RClick2
+      APP_BUNDLE_ID: com.journey17.RClick2
       EXTENSION_NAME: FinderSyncExt
-      EXTENSION_BUNDLE_ID: cn.wflixu.RClick.FinderSyncExt
-      APP_GROUP_ID: group.cn.wflixu.RClick
+      EXTENSION_BUNDLE_ID: com.journey17.RClick2.FinderSyncExt
+      APP_GROUP_ID: group.com.journey17.RClick2
       SCHEME: RClick
       PROJECT: RClick.xcodeproj
     steps:
@@ -209,7 +209,7 @@ jobs:
 
           MAIN_ENTITLEMENTS="signing/${APP_NAME}.entitlements"
           EXTENSION_ENTITLEMENTS="signing/${EXTENSION_NAME}.entitlements"
-          cp "${APP_NAME}/${APP_NAME}.entitlements" "$MAIN_ENTITLEMENTS"
+          cp "RClick/RClick.entitlements" "$MAIN_ENTITLEMENTS"
           cp "${EXTENSION_NAME}/${EXTENSION_NAME}.entitlements" "$EXTENSION_ENTITLEMENTS"
           /usr/libexec/PlistBuddy \
             -c "Add :com.apple.application-identifier string $APP_IDENTIFIER" \

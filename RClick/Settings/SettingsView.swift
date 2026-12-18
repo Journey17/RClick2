@@ -57,7 +57,7 @@ struct SettingsView: View {
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 48, height: 48)
 
-                Text("RClick")
+                Text("RClick2")
                     .font(.title3)
                     .fontWeight(.semibold)
 

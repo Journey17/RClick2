@@ -47,7 +47,7 @@ enum StartupFailure {
     private static func describe(_ error: Error) -> String {
         var lines = [
             AppLocalization.localized(
-                "RClick could not access its shared App Group container, so it cannot read its settings."
+                "RClick2 could not access its shared App Group container, so it cannot read its settings."
             )
         ]
 

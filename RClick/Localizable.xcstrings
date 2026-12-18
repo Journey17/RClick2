@@ -809,37 +809,37 @@
         }
       }
     },
-    "Authorize folders to let RClick create, delete, and manage files in them." : {
+    "Authorize folders to let RClick2 create, delete, and manage files in them." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Authorize folders to let RClick create, delete, and manage files in them."
+            "value" : "Authorize folders to let RClick2 create, delete, and manage files in them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriza carpetas para que RClick pueda crear, eliminar y administrar archivos en ellas."
+            "value" : "Autoriza carpetas para que RClick2 pueda crear, eliminar y administrar archivos en ellas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez des dossiers pour permettre à RClick d’y créer, supprimer et gérer des fichiers."
+            "value" : "Autorisez des dossiers pour permettre à RClick2 d’y créer, supprimer et gérer des fichiers."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダを認証して、RClick がファイルの作成、削除、管理を行えるようにします。"
+            "value" : "フォルダを認証して、RClick2 がファイルの作成、削除、管理を行えるようにします。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "授权文件夹，让 RClick 可以在其中创建、删除和管理文件。"
+            "value" : "授权文件夹，让 RClick2 可以在其中创建、删除和管理文件。"
           }
         }
       }
@@ -1229,37 +1229,37 @@
         }
       }
     },
-    "Choose a folder for RClick to access." : {
+    "Choose a folder for RClick2 to access." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a folder for RClick to access."
+            "value" : "Choose a folder for RClick2 to access."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige una carpeta a la que RClick pueda acceder."
+            "value" : "Elige una carpeta a la que RClick2 pueda acceder."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez un dossier auquel RClick pourra accéder."
+            "value" : "Choisissez un dossier auquel RClick2 pourra accéder."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick がアクセスできるフォルダを選択してください。"
+            "value" : "RClick2 がアクセスできるフォルダを選択してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择 RClick 可以访问的文件夹。"
+            "value" : "选择 RClick2 可以访问的文件夹。"
           }
         }
       }
@@ -2874,37 +2874,37 @@
         }
       }
     },
-    "File Provider: Select \"RClick\" in the list to enable the Finder context menu" : {
+    "File Provider: Select \"RClick2\" in the list to enable the Finder context menu" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File Provider: Select \"RClick\" in the list to enable the Finder context menu"
+            "value" : "File Provider: Select \"RClick2\" in the list to enable the Finder context menu"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proveedor de archivos: selecciona “RClick” en la lista para activar el menú contextual del Finder"
+            "value" : "Proveedor de archivos: selecciona “RClick2” en la lista para activar el menú contextual del Finder"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fournisseur de fichiers : sélectionnez « RClick » dans la liste pour activer le menu contextuel du Finder"
+            "value" : "Fournisseur de fichiers : sélectionnez « RClick2 » dans la liste pour activer le menu contextuel du Finder"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ファイルプロバイダ一覧で「RClick」を選択すると Finder の右クリックメニューを有効にできます"
+            "value" : "ファイルプロバイダ一覧で「RClick2」を選択すると Finder の右クリックメニューを有効にできます"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文件提供程序：在列表中选择“RClick”以启用 Finder 右键菜单"
+            "value" : "文件提供程序：在列表中选择“RClick2”以启用 Finder 右键菜单"
           }
         }
       }
@@ -2979,37 +2979,37 @@
         }
       }
     },
-    "Finder extension: enable \"RClick\" under System Settings > General > Login Items & Extensions > %@." : {
+    "Finder extension: enable \"RClick2\" under System Settings > General > Login Items & Extensions > %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finder extension: enable \"RClick\" under System Settings > General > Login Items & Extensions > %@."
+            "value" : "Finder extension: enable \"RClick2\" under System Settings > General > Login Items & Extensions > %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extensión del Finder: activa «RClick» en Ajustes del Sistema > General > Inicio de sesión y extensiones > %@."
+            "value" : "Extensión del Finder: activa «RClick2» en Ajustes del Sistema > General > Inicio de sesión y extensiones > %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extension Finder : activez « RClick » dans Réglages Système > Général > Ouverture et extensions > %@."
+            "value" : "Extension Finder : activez « RClick2 » dans Réglages Système > Général > Ouverture et extensions > %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finder 拡張：システム設定 > 一般 > ログイン項目と拡張機能 > %@ で RClick を有効にしてください。"
+            "value" : "Finder 拡張：システム設定 > 一般 > ログイン項目と拡張機能 > %@ で RClick2 を有効にしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finder 扩展：在「系统设置 → 通用 → 登录项与扩展 → %@」中开启 RClick。"
+            "value" : "Finder 扩展：在「系统设置 → 通用 → 登录项与扩展 → %@」中开启 RClick2。"
           }
         }
       }
@@ -4169,37 +4169,37 @@
         }
       }
     },
-    "Launch at login requires RClick to be installed in /Applications" : {
+    "Launch at login requires RClick2 to be installed in /Applications" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Launch at login requires RClick to be installed in /Applications"
+            "value" : "Launch at login requires RClick2 to be installed in /Applications"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para iniciar sesión automáticamente, RClick debe instalarse en /Applications"
+            "value" : "Para iniciar sesión automáticamente, RClick2 debe instalarse en /Applications"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’ouverture à la connexion nécessite que RClick soit installé dans /Applications"
+            "value" : "L’ouverture à la connexion nécessite que RClick2 soit installé dans /Applications"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ログイン時に起動するには RClick を /Applications にインストールする必要があります"
+            "value" : "ログイン時に起動するには RClick2 を /Applications にインストールする必要があります"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开机启动需要将 RClick 安装到 /Applications 目录"
+            "value" : "开机启动需要将 RClick2 安装到 /Applications 目录"
           }
         }
       }
@@ -5674,316 +5674,316 @@
         }
       }
     },
-    "RClick" : {
+    "RClick2" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick"
+            "value" : "RClick2"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick"
+            "value" : "RClick2"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick"
+            "value" : "RClick2"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick"
+            "value" : "RClick2"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick"
+            "value" : "RClick2"
           }
         }
       }
     },
-    "RClick cannot access the destination folder." : {
+    "RClick2 cannot access the destination folder." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick cannot access the destination folder."
+            "value" : "RClick2 cannot access the destination folder."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick no puede acceder a la carpeta de destino."
+            "value" : "RClick2 no puede acceder a la carpeta de destino."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick ne peut pas accéder au dossier de destination."
+            "value" : "RClick2 ne peut pas accéder au dossier de destination."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick は移動先フォルダにアクセスできません。"
+            "value" : "RClick2 は移動先フォルダにアクセスできません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 无法访问目标文件夹。"
+            "value" : "RClick2 无法访问目标文件夹。"
           }
         }
       }
     },
-    "RClick could not access its shared App Group container, so it cannot read its settings." : {
+    "RClick2 could not access its shared App Group container, so it cannot read its settings." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick could not access its shared App Group container, so it cannot read its settings."
+            "value" : "RClick2 could not access its shared App Group container, so it cannot read its settings."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick no pudo acceder a su contenedor compartido de App Group, por lo que no puede leer su configuración."
+            "value" : "RClick2 no pudo acceder a su contenedor compartido de App Group, por lo que no puede leer su configuración."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick n'a pas pu accéder à son conteneur App Group partagé et ne peut donc pas lire sa configuration."
+            "value" : "RClick2 n'a pas pu accéder à son conteneur App Group partagé et ne peut donc pas lire sa configuration."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick は共有 App Group コンテナにアクセスできないため、設定を読み込めません。"
+            "value" : "RClick2 は共有 App Group コンテナにアクセスできないため、設定を読み込めません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 无法访问共享的 App Group 容器，因此读不到配置数据。"
+            "value" : "RClick2 无法访问共享的 App Group 容器，因此读不到配置数据。"
           }
         }
       }
     },
-    "RClick is a right-click menu extension that allows you to add applications for opening folders and includes some common actions." : {
+    "RClick2 is a right-click menu extension that allows you to add applications for opening folders and includes some common actions." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick is a right-click menu extension that allows you to add applications for opening folders and includes some common actions."
+            "value" : "RClick2 is a right-click menu extension that allows you to add applications for opening folders and includes some common actions."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick es una extensión del menú contextual que te permite agregar aplicaciones para abrir carpetas e incluye algunas acciones frecuentes."
+            "value" : "RClick2 es una extensión del menú contextual que te permite agregar aplicaciones para abrir carpetas e incluye algunas acciones frecuentes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick est une extension du menu clic droit qui vous permet d’ajouter des applications pour ouvrir des dossiers et inclut quelques actions courantes."
+            "value" : "RClick2 est une extension du menu clic droit qui vous permet d’ajouter des applications pour ouvrir des dossiers et inclut quelques actions courantes."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick はフォルダを開くアプリを追加できる右クリックメニュー拡張で、いくつかの便利な操作も含まれています。"
+            "value" : "RClick2 はフォルダを開くアプリを追加できる右クリックメニュー拡張で、いくつかの便利な操作も含まれています。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 是一个右键菜单扩展，可以添加打开文件夹的应用，并提供一些常用操作。"
+            "value" : "RClick2 是一个右键菜单扩展，可以添加打开文件夹的应用，并提供一些常用操作。"
           }
         }
       }
     },
-    "RClick is installed from the Mac App Store. Please update it from the App Store." : {
+    "RClick2 is installed from the Mac App Store. Please update it from the App Store." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick is installed from the Mac App Store. Please update it from the App Store."
+            "value" : "RClick2 is installed from the Mac App Store. Please update it from the App Store."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick se instaló desde la Mac App Store. Actualízalo desde la App Store."
+            "value" : "RClick2 se instaló desde la Mac App Store. Actualízalo desde la App Store."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick a été installé depuis le Mac App Store. Veuillez le mettre à jour depuis l’App Store."
+            "value" : "RClick2 a été installé depuis le Mac App Store. Veuillez le mettre à jour depuis l’App Store."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick は Mac App Store からインストールされています。App Store からアップデートしてください。"
+            "value" : "RClick2 は Mac App Store からインストールされています。App Store からアップデートしてください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 是从 Mac App Store 安装的。请从 App Store 更新。"
+            "value" : "RClick2 是从 Mac App Store 安装的。请从 App Store 更新。"
           }
         }
       }
     },
-    "RClick needs \"%@\" permission to rename a newly created file automatically. Enable it for the RClick app in System Settings > %@." : {
+    "RClick2 needs \"%@\" permission to rename a newly created file automatically. Enable it for the RClick2 app in System Settings > %@." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick needs \"%@\" permission to rename a newly created file automatically. Enable it for the RClick app in System Settings > %@."
+            "value" : "RClick2 needs \"%@\" permission to rename a newly created file automatically. Enable it for the RClick2 app in System Settings > %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick necesita el permiso «%@» para cambiar el nombre de un archivo recién creado automáticamente. Actívalo para la app RClick en Ajustes del Sistema > %@."
+            "value" : "RClick2 necesita el permiso «%@» para cambiar el nombre de un archivo recién creado automáticamente. Actívalo para la app RClick2 en Ajustes del Sistema > %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick a besoin de l’autorisation « %@ » pour renommer automatiquement un fichier nouvellement créé. Activez-la pour l’app RClick dans Réglages Système > %@."
+            "value" : "RClick2 a besoin de l’autorisation « %@ » pour renommer automatiquement un fichier nouvellement créé. Activez-la pour l’app RClick2 dans Réglages Système > %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick が新規作成したファイルの名前を自動で変更するには「%@」権限が必要です。システム設定 > %@ で RClick アプリに許可してください。"
+            "value" : "RClick2 が新規作成したファイルの名前を自動で変更するには「%@」権限が必要です。システム設定 > %@ で RClick2 アプリに許可してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 需要「%@」权限，才能在新建文件后自动重命名。请在系统设置 > %@ 中为 RClick 主程序开启该权限。"
+            "value" : "RClick2 需要「%@」权限，才能在新建文件后自动重命名。请在系统设置 > %@ 中为 RClick2 主程序开启该权限。"
           }
         }
       }
     },
-    "RClick needs access to this folder to delete, create, and modify files. Choose this folder or a broader parent folder to cover its subfolders. You can manage these grants in Settings → Folder Permissions." : {
+    "RClick2 needs access to this folder to delete, create, and modify files. Choose this folder or a broader parent folder to cover its subfolders. You can manage these grants in Settings → Folder Permissions." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick needs access to this folder to delete, create, and modify files. Choose this folder or a broader parent folder to cover its subfolders. You can manage these grants in Settings → Folder Permissions."
+            "value" : "RClick2 needs access to this folder to delete, create, and modify files. Choose this folder or a broader parent folder to cover its subfolders. You can manage these grants in Settings → Folder Permissions."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick necesita acceso a esta carpeta para eliminar, crear y modificar archivos. Elige esta carpeta o una carpeta principal más amplia para cubrir también sus subcarpetas. Puedes administrar estos permisos en Ajustes → Permisos de carpetas."
+            "value" : "RClick2 necesita acceso a esta carpeta para eliminar, crear y modificar archivos. Elige esta carpeta o una carpeta principal más amplia para cubrir también sus subcarpetas. Puedes administrar estos permisos en Ajustes → Permisos de carpetas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick a besoin d’accéder à ce dossier pour supprimer, créer et modifier des fichiers. Choisissez ce dossier ou un dossier parent plus large pour couvrir ses sous-dossiers. Vous pouvez gérer ces autorisations dans Réglages → Autorisations de dossiers."
+            "value" : "RClick2 a besoin d’accéder à ce dossier pour supprimer, créer et modifier des fichiers. Choisissez ce dossier ou un dossier parent plus large pour couvrir ses sous-dossiers. Vous pouvez gérer ces autorisations dans Réglages → Autorisations de dossiers."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick がこのフォルダ内のファイルを削除・作成・変更するにはアクセス権が必要です。このフォルダ、またはより上位のフォルダを選択するとサブフォルダもカバーされます。許可は設定 → フォルダ権限で管理できます。"
+            "value" : "RClick2 がこのフォルダ内のファイルを削除・作成・変更するにはアクセス権が必要です。このフォルダ、またはより上位のフォルダを選択するとサブフォルダもカバーされます。許可は設定 → フォルダ権限で管理できます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 需要访问此文件夹以删除、创建和修改文件。请选择此文件夹或更上层的父文件夹以覆盖其子文件夹。可在 设置 → 文件夹权限 中管理这些授权。"
+            "value" : "RClick2 需要访问此文件夹以删除、创建和修改文件。请选择此文件夹或更上层的父文件夹以覆盖其子文件夹。可在 设置 → 文件夹权限 中管理这些授权。"
           }
         }
       }
     },
-    "RClick needs permission to install the update into your Applications folder." : {
+    "RClick2 needs permission to install the update into your Applications folder." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick needs permission to install the update into your Applications folder."
+            "value" : "RClick2 needs permission to install the update into your Applications folder."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick necesita permiso para instalar la actualización en tu carpeta Aplicaciones."
+            "value" : "RClick2 necesita permiso para instalar la actualización en tu carpeta Aplicaciones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick a besoin d’une autorisation pour installer la mise à jour dans votre dossier Applications."
+            "value" : "RClick2 a besoin d’une autorisation pour installer la mise à jour dans votre dossier Applications."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick がアップデートをアプリケーションフォルダにインストールするには権限が必要です。"
+            "value" : "RClick2 がアップデートをアプリケーションフォルダにインストールするには権限が必要です。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 需要权限以将更新安装到您的“应用程序”文件夹中。"
+            "value" : "RClick2 需要权限以将更新安装到您的“应用程序”文件夹中。"
           }
         }
       }
     },
-    "RClick on GitHub" : {
+    "RClick2 on GitHub" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick on GitHub"
+            "value" : "RClick2 on GitHub"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick en GitHub"
+            "value" : "RClick2 en GitHub"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick sur GitHub"
+            "value" : "RClick2 sur GitHub"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub の RClick"
+            "value" : "GitHub の RClick2"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RClick 项目主页"
+            "value" : "RClick2 项目主页"
           }
         }
       }
@@ -7178,37 +7178,37 @@
         }
       }
     },
-    "The file is not a valid RClick settings backup." : {
+    "The file is not a valid RClick2 settings backup." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The file is not a valid RClick settings backup."
+            "value" : "The file is not a valid RClick2 settings backup."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo no es una copia de seguridad de ajustes de RClick válida."
+            "value" : "El archivo no es una copia de seguridad de ajustes de RClick2 válida."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce fichier n’est pas une sauvegarde de réglages RClick valide."
+            "value" : "Ce fichier n’est pas une sauvegarde de réglages RClick2 valide."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルは有効な RClick 設定バックアップではありません。"
+            "value" : "このファイルは有効な RClick2 設定バックアップではありません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "该文件不是有效的 RClick 设置备份。"
+            "value" : "该文件不是有效的 RClick2 设置备份。"
           }
         }
       }
@@ -7318,37 +7318,37 @@
         }
       }
     },
-    "The updated application could not be opened. Please start RClick manually." : {
+    "The updated application could not be opened. Please start RClick2 manually." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The updated application could not be opened. Please start RClick manually."
+            "value" : "The updated application could not be opened. Please start RClick2 manually."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo abrir la aplicación actualizada. Inicia RClick manualmente."
+            "value" : "No se pudo abrir la aplicación actualizada. Inicia RClick2 manualmente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible d’ouvrir l’application mise à jour. Veuillez lancer RClick manuellement."
+            "value" : "Impossible d’ouvrir l’application mise à jour. Veuillez lancer RClick2 manuellement."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新後のアプリを開けませんでした。RClick を手動で起動してください。"
+            "value" : "更新後のアプリを開けませんでした。RClick2 を手動で起動してください。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法打开更新后的应用，请手动启动 RClick。"
+            "value" : "无法打开更新后的应用，请手动启动 RClick2。"
           }
         }
       }

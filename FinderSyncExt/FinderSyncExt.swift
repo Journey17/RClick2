@@ -176,8 +176,8 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         guard isHostAppRunning else {
             Task { @MainActor in
                 self.showAlert(
-                    title: AppLocalization.localized("RClick is not running"),
-                    message: AppLocalization.localized("This action requires RClick to be running. Please launch RClick and try again.")
+                    title: AppLocalization.localized("RClick2 is not running"),
+                    message: AppLocalization.localized("This action requires RClick2 to be running. Please launch RClick2 and try again.")
                 )
             }
             return
@@ -192,8 +192,8 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         let work = DispatchWorkItem { [weak self] in
             Task { @MainActor in
                 self?.showAlert(
-                    title: AppLocalization.localized("RClick did not respond"),
-                    message: AppLocalization.localized("The operation may not have been executed. Please check that RClick is running.")
+                    title: AppLocalization.localized("RClick2 did not respond"),
+                    message: AppLocalization.localized("The operation may not have been executed. Please check that RClick2 is running.")
                 )
             }
         }
@@ -305,7 +305,7 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     /// RClick 不使用徽章，所以留空：扩展包里没有任何 badge 图（FinderSync 只认
     /// Resources 下的 `<id>.png` 散文件，不认 asset catalog），没有可设的标识。
     ///
-    /// ⚠️ 这两行**不是**"外置盘图标变成 RClick 图标"的修复。#155 那个现象在这里
+    /// ⚠️ 这两行**不是**"外置盘图标变成 RClick2 图标"的修复。#155 那个现象在这里
     /// 被误判过两次：25b69e8 把随机标识改成空串，b697cc3 改成干脆不调用 —— 两次
     /// 都没有解决，第二次还实测过"不调用时图标照旧"。真正的原因在观察根：Finder
     /// 会把扩展的图标画到每个**被当作根观察**的文件夹上，扩展则把每个卷根放进了
@@ -319,11 +319,11 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     // MARK: - Menu and toolbar item support
 
     override var toolbarItemName: String {
-        return "RClick"
+        return "RClick2"
     }
 
     override var toolbarItemToolTip: String {
-        return AppLocalization.localized("RClick: Click for menu options")
+        return AppLocalization.localized("RClick2: Click for menu options")
     }
 
     override var toolbarItemImage: NSImage {
@@ -423,7 +423,7 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         }()
         logger.info("构建菜单，触发方式: \(menuKindLabel)")
 
-        let menu = NSMenu(title: "RClick")
+        let menu = NSMenu(title: "RClick2")
         // 关闭自动校验：FIFinderSync 的菜单跨进程交给 Finder 显示，跟踪循环在 Finder
         // 进程里执行，扩展侧的 validateMenuItem 不会被回调——启用状态必须在构建时
         // （menu(for:) 调用时刻）通过显式 isEnabled 定死。
@@ -439,7 +439,7 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
                 appendOfflineHint(menu, offline: true)
             } else {
                 requestMenuConfig()
-                menu.addItem(withTitle: AppLocalization.localized("RClick (loading...)"), action: nil, keyEquivalent: "")
+                menu.addItem(withTitle: AppLocalization.localized("RClick2 (loading...)"), action: nil, keyEquivalent: "")
             }
             return menu
         }
@@ -548,8 +548,8 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         menu.addItem(NSMenuItem.separator())
         let gray = [NSAttributedString.Key.foregroundColor: NSColor.secondaryLabelColor]
         let titles = [
-            AppLocalization.localized("RClick is not running"),
-            AppLocalization.localized("Restart RClick to restore the menu"),
+            AppLocalization.localized("RClick2 is not running"),
+            AppLocalization.localized("Restart RClick2 to restore the menu"),
         ]
         for title in titles {
             let item = menu.addItem(withTitle: "", action: #selector(handleLaunchHostClick(_:)), keyEquivalent: "")

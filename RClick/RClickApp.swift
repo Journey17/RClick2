@@ -35,8 +35,8 @@ struct RClickApp: App {
     @StateObject var appState = AppState.shared
 
     @StateObject private var updateManager = UpdateManager(
-        owner: "wflixu",
-        repo: "RClick",
+        owner: "Journey17",
+        repo: "RClick2",
         currentVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
     )
 
