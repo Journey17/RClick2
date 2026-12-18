@@ -3,7 +3,7 @@ import Testing
 
 @testable import RClick
 
-/// Local/unsigned builds have no App Group provisioning profile. The store
+/// Local builds have no App Group provisioning profile. The store
 /// location helper must prefer the shared container when it exists and fall
 /// back to Application Support when it does not.
 struct LocalStoreFallbackTests {
