@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'unsigned-*'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: macos-build-${{ github.ref }}
@@ -60,7 +62,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             2>&1 | tee test-output.log
 
-      - name: Package Unsigned App
+      - name: Ad-hoc Sign App
         run: |
           set -euo pipefail
           APP_PATH=$(find build -name "RClick.app" -type d -path "*/Products/Release/*" | head -n 1)
@@ -68,16 +70,98 @@ jobs:
             echo "Error: RClick.app not found in build output"
             exit 1
           fi
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
           echo "Found app at: $APP_PATH"
           lipo -info "$APP_PATH/Contents/MacOS/RClick" || true
+
+          # Local builds have no App Group provisioning profile. Strip the app-group
+          # entitlement; the app falls back to a local store when the container is missing.
+          cp RClick/RClick.entitlements build/app.entitlements
+          cp FinderSyncExt/FinderSyncExt.entitlements build/ext.entitlements
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" build/app.entitlements
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" build/ext.entitlements
+
+          EXT_PATH="$APP_PATH/Contents/PlugIns/FinderSyncExt.appex"
+          if [ ! -d "$EXT_PATH" ]; then
+            echo "Error: FinderSyncExt.appex not found at $EXT_PATH"
+            exit 1
+          fi
+
+          codesign --force --sign - --entitlements build/ext.entitlements "$EXT_PATH"
+          codesign --force --sign - --entitlements build/app.entitlements "$APP_PATH"
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          codesign -dv --verbose=2 "$APP_PATH" 2>&1 | grep -E "Identifier|Signature|TeamIdentifier" || true
+
+      - name: Package App (ZIP + DMG)
+        run: |
+          set -euo pipefail
           mkdir -p artifact
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "artifact/RClick-unsigned.zip"
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME}" == unsigned-* ]]; then
+            VERSION="${GITHUB_REF_NAME#unsigned-}"
+            NAME="RClick-v${VERSION}-unsigned"
+            echo "RELEASE_TITLE=RClick v${VERSION} (unsigned)" >> "$GITHUB_ENV"
+          else
+            NAME="RClick-unsigned"
+          fi
+          echo "PACKAGE_NAME=$NAME" >> "$GITHUB_ENV"
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "artifact/${NAME}.zip"
+
+          rm -rf dmg-staging
+          mkdir -p dmg-staging
+          ditto "$APP_PATH" "dmg-staging/RClick.app"
+          ln -s /Applications dmg-staging/Applications
+          hdiutil create -volname "RClick" -srcfolder dmg-staging -ov -format UDZO "artifact/${NAME}.dmg"
+          rm -rf dmg-staging
+
+          (cd artifact && shasum -a 256 "${NAME}.zip" > "${NAME}.zip.sha256" && shasum -a 256 "${NAME}.dmg" > "${NAME}.dmg.sha256")
           ls -lh artifact
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: RClick-macOS-unsigned
-          path: artifact/RClick-unsigned.zip
+          path: |
+            artifact/*.zip
+            artifact/*.dmg
+            artifact/*.sha256
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish Unsigned Pre-release
+        if: startsWith(github.ref, 'refs/tags/unsigned-')
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ${{ env.RELEASE_TITLE }}
+          prerelease: true
+          generate_release_notes: false
+          body: |
+            ## ${{ env.RELEASE_TITLE }}
+
+            Ad-hoc signed local build of RClick2 for Apple silicon (`arm64`, macOS 15.6+). Built from this tag with all unit tests passing.
+
+            ### What's included
+            - **Cut** — writes the selected items to the clipboard as file URLs; press ⌥⌘V in a Finder folder to move them there
+            - **Move to…** — picks a destination folder and moves the selected items there, auto-renaming conflicts Finder-style
+            - Everything else from upstream RClick v2.3.4
+
+            ### Installation
+            1. Download and open `${{ env.PACKAGE_NAME }}.dmg` (or unzip `${{ env.PACKAGE_NAME }}.zip`)
+            2. Drag **RClick** into **Applications**
+            3. First launch only: right-click **RClick.app** in Applications and choose **Open**, or run:
+               ```bash
+               xattr -dr com.apple.quarantine /Applications/RClick.app
+               ```
+            4. Enable the Finder extension in **System Settings → Privacy & Security → Extensions → Added Extensions**
+
+            ### Important notes
+            - This build is **ad-hoc signed, not notarized**. macOS will warn about an unidentified developer on first launch; the steps above bypass that for local use.
+            - There is no Apple provisioning profile for the App Group, so this build stores its configuration locally in Application Support and standard defaults instead of the shared App Group container.
+            - The bundle identifier is still `cn.wflixu.RClick`, the same as upstream RClick — do not install both at once.
+          files: |
+            artifact/${{ env.PACKAGE_NAME }}.dmg
+            artifact/${{ env.PACKAGE_NAME }}.zip
+            artifact/${{ env.PACKAGE_NAME }}.dmg.sha256
+            artifact/${{ env.PACKAGE_NAME }}.zip.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

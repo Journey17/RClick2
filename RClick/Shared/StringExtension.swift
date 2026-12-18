@@ -96,7 +96,12 @@ extension String {
 
 extension UserDefaults {
     static let group: UserDefaults = {
-        if let suite = UserDefaults(suiteName: "group.cn.wflixu.RClick") {
+        // App Group 容器不可用时（本地/未签名构建）回退到 standard defaults，
+        // 避免读写一个当前进程无权访问的 suite 导致配置静默丢失。
+        let hasAppGroup = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: SharedAppGroup.identifier
+        ) != nil
+        if hasAppGroup, let suite = UserDefaults(suiteName: SharedAppGroup.identifier) {
             return suite
         }
         return .standard

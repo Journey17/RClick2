@@ -85,13 +85,41 @@ class SharedDataManager {
         openedContainer = try makeSharedModelContainer()
     }
 
+    /// 解析配置数据库的位置。
+    ///
+    /// 优先使用 App Group 共享容器；拿不到容器时（没有 provisioning profile 的
+    /// 本地/未签名构建）回退到应用自己的 Application Support/RClick 目录，
+    /// 让本地构建也能启动。纯函数形式便于单测。
+    nonisolated static func storeLocation(
+        appGroupContainer: URL?,
+        applicationSupportDirectory: URL?
+    ) -> (url: URL, usesAppGroup: Bool) {
+        if let appGroupContainer {
+            return (appGroupContainer.appendingPathComponent("RClickDatabase.sqlite"), true)
+        }
+        let base = applicationSupportDirectory ?? FileManager.default.temporaryDirectory
+        let directory = base.appendingPathComponent("RClick", isDirectory: true)
+        return (directory.appendingPathComponent("RClickDatabase.sqlite"), false)
+    }
+
     /// 定位容器目录并打开 ModelContainer。不做任何 trap，失败一律抛给调用方。
     static func makeSharedModelContainer() throws -> ModelContainer {
-        // 获取 App Group 共享目录
-        guard let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier) else {
-            throw SharedStoreError.appGroupUnavailable(identifier: appGroupIdentifier)
+        let location = Self.storeLocation(
+            appGroupContainer: FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier),
+            applicationSupportDirectory: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        )
+        let storeURL = location.url
+        if !location.usesAppGroup {
+            do {
+                try FileManager.default.createDirectory(
+                    at: storeURL.deletingLastPathComponent(),
+                    withIntermediateDirectories: true
+                )
+            } catch {
+                throw SharedStoreError.storeUnreadable(url: storeURL, underlying: error)
+            }
+            logger.warning("App Group container unavailable; using local store at \(storeURL.path, privacy: .public)")
         }
-        let storeURL = containerURL.appendingPathComponent("RClickDatabase.sqlite")
 
         // 创建 ModelConfiguration 使用共享路径
         let configuration = ModelConfiguration(
