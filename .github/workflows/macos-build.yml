@@ -6,6 +6,7 @@ on:
       - main
     tags:
       - 'unsigned-*'
+      - '1.0'
   workflow_dispatch:
 
 permissions:
@@ -96,10 +97,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifact
-          if [[ "${GITHUB_REF_TYPE:-}" == "tag" && "${GITHUB_REF_NAME}" == unsigned-* ]]; then
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME#unsigned-}"
             NAME="RClick-v${VERSION}-unsigned"
-            echo "RELEASE_TITLE=RClick v${VERSION} (unsigned)" >> "$GITHUB_ENV"
+            echo "RELEASE_TITLE=${VERSION}" >> "$GITHUB_ENV"
           else
             NAME="RClick-unsigned"
           fi
@@ -128,15 +129,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish Unsigned Pre-release
-        if: startsWith(github.ref, 'refs/tags/unsigned-')
+      - name: Publish Unsigned Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
           name: ${{ env.RELEASE_TITLE }}
-          prerelease: true
+          prerelease: false
           generate_release_notes: false
           body: |
-            ## ${{ env.RELEASE_TITLE }}
+            ## RClick ${{ env.RELEASE_TITLE }} (unsigned local build)
 
             Ad-hoc signed local build of RClick2 for Apple silicon (`arm64`, macOS 15.6+). Built from this tag with all unit tests passing.
 
