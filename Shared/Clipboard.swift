@@ -35,4 +35,24 @@ enum Clipboard {
         pasteboard.clearContents()
         pasteboard.setString(names.joined(separator: "\n"), forType: .string)
     }
+
+    /// 剪切多个文件/文件夹：只写文件 URL（不带文本）。到 Finder 目标目录按 ⌥⌘V
+    /// 即可移动这些项；普通的 ⌘V 仍然是复制。实际移动由 Finder 完成，所以不需要
+    /// 目标目录的沙盒授权。
+    nonisolated static func cutFiles(_ paths: [String], to pasteboard: NSPasteboard = .general) {
+        let urls = paths
+            .map { $0.removingPercentEncoding ?? $0 }
+            .filter { !$0.isEmpty }
+            .map { URL(fileURLWithPath: $0).absoluteString }
+        guard !urls.isEmpty else { return }
+
+        let items = urls.map { url -> NSPasteboardItem in
+            let item = NSPasteboardItem()
+            item.setString(url, forType: .fileURL)
+            return item
+        }
+
+        pasteboard.clearContents()
+        pasteboard.writeObjects(items)
+    }
 }

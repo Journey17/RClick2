@@ -335,8 +335,9 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     /// 当前菜单触发类型（工具栏 or 右键）
     private var currentMenuKind: FIMenuKind = .contextualMenuForItems
 
-    /// 快链路动作 id：主程序离线时仍可在扩展内完成的操作
+    /// 快链路动作 id：主程序离线时仍可在扩展内完成的操作（剪贴板类动作）
     private static let copyPathActionId = "copy-path"
+    private static let cutActionId = "cut"
 
     /// 「直接删除」动作 id：按住 Option 时跳过二次确认
     private static let deleteDirectActionId = "delete-direct"
@@ -595,8 +596,8 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         if let icon = templateSymbol(action.icon) {
             item.image = icon
         }
-        // 主程序离线时只有复制路径是快链路，其余动作需要主程序的授权与执行，置灰
-        if !isHostAppRunning && action.id != Self.copyPathActionId {
+        // 主程序离线时只有剪贴板类快链路（复制路径 / 剪切）可用，其余动作需要主程序的授权与执行，置灰
+        if !isHostAppRunning && action.id != Self.copyPathActionId && action.id != Self.cutActionId {
             item.isEnabled = false
         }
         return item
@@ -674,9 +675,13 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         let itemPaths = selectedItems.map { $0.path }
         logger.info("[Action] selectedItemURLs 返回 \(selectedItems.count) 个文件: \(itemPaths)")
 
-        // 快链路：复制路径是纯剪贴板操作，扩展内直接完成（零 IPC）
+        // 快链路：复制路径 / 剪切是纯剪贴板操作，扩展内直接完成（零 IPC）
         if action.id == Self.copyPathActionId {
             copyPathsLocally(itemPaths)
+            return
+        }
+        if action.id == Self.cutActionId {
+            cutFilesLocally(itemPaths)
             return
         }
 
@@ -699,6 +704,12 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     /// 与主程序 ActionService.copyPath 共用 Clipboard 实现，语义不会分叉。
     private func copyPathsLocally(_ itemPaths: [String]) {
         Clipboard.copyPaths(itemPaths)
+    }
+
+    /// 快链路：剪切把全部选中项的 file URL 写入剪贴板，Finder 里按 ⌥⌘V 即可移动。
+    /// 与主程序 ActionService.cutFiles 共用 Clipboard 实现，语义不会分叉。
+    private func cutFilesLocally(_ itemPaths: [String]) {
+        Clipboard.cutFiles(itemPaths)
     }
 
     @objc private func handleAppClick(_ sender: NSMenuItem) {

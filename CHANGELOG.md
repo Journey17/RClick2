@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Direct Delete now always asks for confirmation before permanently removing files. Hold Option while choosing it to skip the prompt
 
 ### Added
+- Cut action that puts the selected items on the clipboard as file URLs, so pressing ⌥⌘V in Finder moves them to that folder; it works offline like Copy Path
+- Move to… action that moves the selected items into a folder chosen from a panel, appending a number to conflicting names like Finder does
 - Settings backup: export the full configuration as JSON, import it on the same or another Mac, and export the app's logs
 - Copy File Name action, which puts the selected item's name (without its path) on the clipboard
 - Built-in app presets, per-app toolbar/context-menu visibility, and none/simple/original icon styles

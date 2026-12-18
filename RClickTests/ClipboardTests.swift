@@ -48,7 +48,21 @@ struct ClipboardTests {
 
         Clipboard.copyPaths([], to: pasteboard)
         Clipboard.copyFileNames([], to: pasteboard)
+        Clipboard.cutFiles([], to: pasteboard)
 
         #expect(pasteboard.string(forType: .string) == "keep")
+    }
+
+    @Test func cutFilesWritesOnlyFileURLsForEveryItem() {
+        let pasteboard = makePasteboard()
+
+        Clipboard.cutFiles(["/tmp/a.txt", "/tmp/folder/b%20c.md"], to: pasteboard)
+
+        let items = pasteboard.pasteboardItems ?? []
+        #expect(items.count == 2)
+        #expect(items[0].string(forType: .fileURL) == "file:///tmp/a.txt")
+        #expect(items[1].string(forType: .fileURL) == "file:///tmp/folder/b%20c.md")
+        // 剪切只写文件 URL：粘进文本编辑器不会得到路径，粘进 Finder 才按文件处理。
+        #expect(pasteboard.string(forType: .string) == nil)
     }
 }

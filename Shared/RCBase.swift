@@ -212,12 +212,14 @@ extension RCAction {
 
     static let copyPath = RCAction(id: "copy-path", name: "Copy Path", enabled: true, idx: 0, icon: "doc.on.doc")
     static let copyFileName = RCAction(id: "copy-file-name", name: "Copy File Name", enabled: true, idx: 1, icon: "doc.text")
-    static let deleteDirect = RCAction(id: "delete-direct", name: "Delete Direct", enabled: true, idx: 2, icon: "trash")
-    static let hideFileDir = RCAction(id: "hide", name: "Hide", enabled: false, idx: 3, icon: "eye.slash")
-    static let unhideFileDir = RCAction(id: "unhide", name: "Unhide", enabled: false, idx: 4, icon: "eye")
-    static let airdrop = RCAction(id: "airdrop", name: "AirDrop", enabled: false, idx: 5, icon: "paperplane")
+    static let cut = RCAction(id: "cut", name: "Cut", enabled: true, idx: 2, icon: "scissors")
+    static let moveTo = RCAction(id: "move-to", name: "Move to…", enabled: true, idx: 3, icon: "arrow.right.square")
+    static let deleteDirect = RCAction(id: "delete-direct", name: "Delete Direct", enabled: true, idx: 4, icon: "trash")
+    static let hideFileDir = RCAction(id: "hide", name: "Hide", enabled: false, idx: 5, icon: "eye.slash")
+    static let unhideFileDir = RCAction(id: "unhide", name: "Unhide", enabled: false, idx: 6, icon: "eye")
+    static let airdrop = RCAction(id: "airdrop", name: "AirDrop", enabled: false, idx: 7, icon: "paperplane")
 
-    static let all: [RCAction] = [.copyPath, .copyFileName, .deleteDirect, .airdrop, .hideFileDir, .unhideFileDir]
+    static let all: [RCAction] = [.copyPath, .copyFileName, .cut, .moveTo, .deleteDirect, .hideFileDir, .unhideFileDir, .airdrop]
 }
 
 // New File Type
@@ -402,6 +404,8 @@ extension RCAction {
         switch id {
         case "copy-path": return AppLocalization.localized("Copy Path")
         case "copy-file-name": return AppLocalization.localized("Copy File Name")
+        case "cut": return AppLocalization.localized("Cut (⌥⌘V to move)")
+        case "move-to": return AppLocalization.localized("Move to…")
         case "delete-direct": return AppLocalization.localized("Delete Direct")
         case "hide": return AppLocalization.localized("Hide")
         case "unhide": return AppLocalization.localized("Unhide")

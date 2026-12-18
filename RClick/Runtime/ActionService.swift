@@ -138,6 +138,10 @@ final class ActionService {
             copyPath(target)
         case "copy-file-name":
             copyFileName(target)
+        case "cut":
+            cutFiles(target, trigger)
+        case "move-to":
+            await moveToDestination(target, trigger)
         case "delete-direct":
             await deleteFoldorFile(target, trigger, optionKeyPressed: optionKeyPressed)
         case "unhide":
@@ -148,6 +152,134 @@ final class ActionService {
             await showAirDrop(target, trigger)
         default:
             logger.warning("no action id matched")
+        }
+    }
+
+    /// 「剪切」：把选中项的 file URL 写入剪贴板。到 Finder 目标目录按 ⌥⌘V 即可移动；
+    /// 实际移动由 Finder 完成，主程序不直接改文件，因此不需要额外授权。
+    func cutFiles(_ target: [String], _ trigger: String) {
+        logger.info("---- cutFiles trigger:\(trigger) target:\(target)")
+        if trigger == "ctx-container" {
+            showAlert(AppLocalization.localized("The current folder cannot be cut. Please select files or subfolders instead."))
+            return
+        }
+        Clipboard.cutFiles(target)
+    }
+
+    /// 「移动到…」：弹文件夹选择器，把选中项移动到所选目录。
+    /// 源目录需要 bookmark 授权，目标目录由 NSOpenPanel 授予并保存 bookmark；
+    /// 重名时按 Finder 风格自动追加序号（不覆盖已有文件）。
+    func moveToDestination(_ target: [String], _ trigger: String) async {
+        logger.info("---- moveToDestination trigger:\(trigger) target:\(target)")
+        let fm = FileManager.default
+
+        if trigger == "ctx-container" {
+            showAlert(AppLocalization.localized("The current folder cannot be moved. Please select files or subfolders instead."))
+            return
+        }
+        guard !target.isEmpty else { return }
+
+        // 过滤受保护的系统路径（与删除保持一致）
+        var candidates: [URL] = []
+        for item in target {
+            let decodedPath = item.removingPercentEncoding ?? item
+            if Utils.isProtectedFolder(decodedPath) {
+                showAlert(String(format: AppLocalization.localized("Protected system folders cannot be moved: %@"), decodedPath))
+                logger.warning("试图移动受保护的系统文件夹，操作已被阻止：\(decodedPath)")
+                continue
+            }
+            candidates.append(URL(fileURLWithPath: decodedPath))
+        }
+        guard !candidates.isEmpty else { return }
+
+        // 源目录授权：移动需要改动源文件所在目录
+        var authorized: [URL] = []
+        for source in candidates {
+            let dirURL = source.deletingLastPathComponent()
+            if !permission.hasAccess(to: dirURL) {
+                guard await permission.promptForPermission(for: dirURL) != nil else {
+                    logger.warning("用户取消授权，跳过移动：\(source.path)")
+                    continue
+                }
+                guard permission.hasAccess(to: dirURL) else {
+                    logger.warning("授权未覆盖目标目录，跳过移动：\(source.path)")
+                    continue
+                }
+            }
+            authorized.append(source)
+        }
+        guard !authorized.isEmpty else { return }
+
+        // 选择目标目录。NSOpenPanel 返回的目录同时携带沙盒授权，
+        // 存成 bookmark 后后续移动可直接复用。
+        let panel = NSOpenPanel()
+        panel.message = AppLocalization.localized("Choose a destination folder for the selected items.")
+        panel.prompt = AppLocalization.localized("Move Here")
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = authorized.first?.deletingLastPathComponent()
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let destinationURL = panel.url else {
+            logger.info("用户取消了移动目标选择")
+            return
+        }
+
+        var isDestinationDirectory: ObjCBool = false
+        guard fm.fileExists(atPath: destinationURL.path, isDirectory: &isDestinationDirectory),
+              isDestinationDirectory.boolValue else {
+            showAlert(AppLocalization.localized("RClick cannot access the destination folder."))
+            return
+        }
+
+        let destinationDir = destinationURL.standardizedFileURL
+        if !permission.hasAccess(to: destinationDir) {
+            permission.saveBookmark(for: destinationDir)
+        }
+        guard permission.hasAccess(to: destinationDir) else {
+            showAlert(AppLocalization.localized("RClick cannot access the destination folder."))
+            return
+        }
+
+        // 已在目标目录内的项、以及把文件夹移进自身内部的项都跳过。
+        let resolvedDestination = destinationDir.resolvingSymlinksInPath()
+        let sources = authorized.filter { source in
+            FileMovePlanner.canMove(source: source.resolvingSymlinksInPath(), to: resolvedDestination)
+        }
+        guard !sources.isEmpty else {
+            showAlert(
+                AppLocalization.localized("The selected items are already in that folder, or a folder cannot be moved into itself."),
+                title: AppLocalization.localized("Nothing to Move"),
+                style: .informational
+            )
+            return
+        }
+
+        // 先算好每一项的目标位置，重名时按 Finder 风格自动改名（不覆盖已有文件）。
+        let plan = sources.map { source -> FileMovePlanner.Item in
+            var isDir: ObjCBool = false
+            _ = fm.fileExists(atPath: source.path, isDirectory: &isDir)
+            let dest = FileMovePlanner.uniqueDestinationURL(
+                for: source,
+                in: destinationDir,
+                isDirectory: isDir.boolValue,
+                fileExists: { fm.fileExists(atPath: $0.path) }
+            )
+            return FileMovePlanner.Item(source: source, destination: dest)
+        }
+
+        // 大目录/跨卷复制可能耗时，放到后台执行，避免阻塞主线程。
+        let failures = await Task.detached(priority: .userInitiated) {
+            FileMoveExecutor.move(plan)
+        }.value
+
+        if !failures.isEmpty {
+            let detail = failures.prefix(5).map { "\($0.source.lastPathComponent): \($0.reason)" }.joined(separator: "\n")
+            logger.error("移动失败 \(failures.count) 项：\(detail)")
+            showAlert(String(format: AppLocalization.localized("Could not move some items: %@"), detail))
+        } else {
+            logger.info("已移动 \(plan.count) 项到 \(destinationDir.path)")
         }
     }
 
@@ -594,5 +726,15 @@ final class ActionService {
         let keyUp = CGEvent(keyboardEventSource: source, virtualKey: keyCodeReturn, keyDown: false)
         keyDown?.post(tap: .cghidEventTap)
         keyUp?.post(tap: .cghidEventTap)
+    }
+
+    /// 新动作的统一提示框；默认是警告样式，可用 title / style 覆盖。
+    private func showAlert(_ message: String, title: String? = nil, style: NSAlert.Style = .warning) {
+        let alert = NSAlert()
+        alert.messageText = title ?? AppLocalization.localized("Warning")
+        alert.informativeText = message
+        alert.alertStyle = style
+        alert.addButton(withTitle: AppLocalization.localized("OK"))
+        alert.runModal()
     }
 }

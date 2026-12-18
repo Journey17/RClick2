@@ -38,9 +38,12 @@ struct ActionBackfillTests {
 
         let actions = try fetchActions(context)
         #expect(actions.map(\.id) == [
-            "copy-path", "copy-file-name", "delete-direct", "hide", "unhide", "airdrop",
+            "copy-path", "copy-file-name", "cut", "move-to", "delete-direct", "hide", "unhide", "airdrop",
         ])
-        #expect(actions.map(\.sortOrder) == Array(0..<6))
+        #expect(actions.map(\.sortOrder) == Array(0..<8))
+        #expect(actions.filter(\.isEnabled).map(\.id) == [
+            "copy-path", "copy-file-name", "cut", "move-to", "delete-direct",
+        ])
     }
 
     @Test func upgradeInsertsMissingActionWithoutDisturbingExistingOrder() async throws {
@@ -57,9 +60,9 @@ struct ActionBackfillTests {
 
         let actions = try fetchActions(context)
         #expect(actions.map(\.id) == [
-            "copy-path", "copy-file-name", "delete-direct", "hide", "unhide", "airdrop",
+            "copy-path", "copy-file-name", "cut", "move-to", "delete-direct", "hide", "unhide", "airdrop",
         ])
-        #expect(actions.map(\.sortOrder) == Array(0..<6))
+        #expect(actions.map(\.sortOrder) == Array(0..<8))
     }
 
     @Test func builtInActionIconsFollowTheCurrentDefaults() async throws {
@@ -81,6 +84,6 @@ struct ActionBackfillTests {
         await SharedDataManager.initializeDefaultData(context: context)
 
         let count = try context.fetchCount(FetchDescriptor<ActionEntity>())
-        #expect(count == 6)
+        #expect(count == 8)
     }
 }
