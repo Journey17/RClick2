@@ -2,6 +2,12 @@ import AppKit
 
 /// 剪贴板写入。App 与 Finder Sync 扩展共用，保证在线/离线两条路径语义一致。
 enum Clipboard {
+    /// 标记剪贴板内容来自 RClick2 的「剪切」。Finder 忽略该类型；主程序据此判断
+    /// 「粘贴（移动到此处）」可移动哪些项目，避免把普通 ⌘C 复制的文件误当成剪切移动。
+    nonisolated static var cutMarkerType: NSPasteboard.PasteboardType {
+        NSPasteboard.PasteboardType("com.journey17.RClick2.cut-files")
+    }
+
     /// 复制多个路径：一行一个，同时写入文件 URL，粘到 Finder 里可以直接得到这些文件。
     ///
     /// 只有第一个 pasteboard item 带 `.string`（整段多行文本）。文本编辑器读取的是
@@ -49,10 +55,28 @@ enum Clipboard {
         let items = urls.map { url -> NSPasteboardItem in
             let item = NSPasteboardItem()
             item.setString(url, forType: .fileURL)
+            item.setString("1", forType: cutMarkerType)
             return item
         }
 
         pasteboard.clearContents()
         pasteboard.writeObjects(items)
+    }
+
+    /// 读取由 RClick2「剪切」写入的文件路径；普通复制的文件 URL 不带标记，返回空。
+    nonisolated static func cutFilePaths(from pasteboard: NSPasteboard = .general) -> [String] {
+        let items = pasteboard.pasteboardItems ?? []
+        return items.compactMap { item in
+            guard item.string(forType: cutMarkerType) != nil,
+                  let fileURLString = item.string(forType: .fileURL),
+                  let url = URL(string: fileURLString),
+                  url.isFileURL
+            else { return nil }
+            return url.path
+        }
+    }
+
+    nonisolated static func clear(_ pasteboard: NSPasteboard = .general) {
+        pasteboard.clearContents()
     }
 }

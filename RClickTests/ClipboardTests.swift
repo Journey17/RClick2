@@ -64,5 +64,25 @@ struct ClipboardTests {
         #expect(items[1].string(forType: .fileURL) == "file:///tmp/folder/b%20c.md")
         // 剪切只写文件 URL：粘进文本编辑器不会得到路径，粘进 Finder 才按文件处理。
         #expect(pasteboard.string(forType: .string) == nil)
+        #expect(items.allSatisfy { $0.string(forType: Clipboard.cutMarkerType) != nil })
+    }
+
+    @Test func cutFilePathsReturnsCutFileURLsAndDecodesSpaces() {
+        let pasteboard = makePasteboard()
+
+        Clipboard.cutFiles(["/tmp/a.txt", "/tmp/folder/b%20c.md"], to: pasteboard)
+
+        #expect(Clipboard.cutFilePaths(from: pasteboard) == ["/tmp/a.txt", "/tmp/folder/b c.md"])
+    }
+
+    @Test func cutFilePathsIgnoresClipboardWithoutCutMarker() {
+        let pasteboard = makePasteboard()
+
+        Clipboard.copyPaths(["/tmp/a.txt"], to: pasteboard)
+        #expect(Clipboard.cutFilePaths(from: pasteboard).isEmpty)
+
+        pasteboard.clearContents()
+        pasteboard.setString("/tmp/a.txt", forType: .string)
+        #expect(Clipboard.cutFilePaths(from: pasteboard).isEmpty)
     }
 }

@@ -140,6 +140,8 @@ final class ActionService {
             copyFileName(target)
         case "cut":
             cutFiles(target, trigger)
+        case "paste":
+            await pasteCutFiles(target, trigger)
         case "move-to":
             await moveToDestination(target, trigger)
         case "delete-direct":
@@ -155,8 +157,8 @@ final class ActionService {
         }
     }
 
-    /// 「剪切」：把选中项的 file URL 写入剪贴板。到 Finder 目标目录按 ⌥⌘V 即可移动；
-    /// 实际移动由 Finder 完成，主程序不直接改文件，因此不需要额外授权。
+    /// 「剪切」：把选中项的 file URL 写入剪贴板。可在目标文件夹右键选
+    /// 「粘贴（移动到此处）」，或到目标目录按 ⌥⌘V（Finder 移动）完成移动。
     func cutFiles(_ target: [String], _ trigger: String) {
         logger.info("---- cutFiles trigger:\(trigger) target:\(target)")
         if trigger == "ctx-container" {
@@ -164,6 +166,67 @@ final class ActionService {
             return
         }
         Clipboard.cutFiles(target)
+    }
+
+    /// 「粘贴（移动到此处）」：把「剪切」写入剪贴板的项目移动到目标目录。
+    /// 目标目录由扩展在点击时解析并通过 target 传入（当前文件夹或右键的单个文件夹）。
+    func pasteCutFiles(_ target: [String], _ trigger: String, pasteboard: NSPasteboard = .general) async {
+        logger.info("---- pasteCutFiles trigger:\(trigger) target:\(target)")
+        let fm = FileManager.default
+
+        guard let destinationPath = target.first, !destinationPath.isEmpty else {
+            showAlert(AppLocalization.localized("RClick2 cannot access the destination folder."))
+            return
+        }
+        let decodedDestination = destinationPath.removingPercentEncoding ?? destinationPath
+        let destinationURL = URL(fileURLWithPath: decodedDestination, isDirectory: true)
+        var isDestinationDirectory: ObjCBool = false
+        guard fm.fileExists(atPath: destinationURL.path, isDirectory: &isDestinationDirectory),
+              isDestinationDirectory.boolValue else {
+            showAlert(AppLocalization.localized("RClick2 cannot access the destination folder."))
+            return
+        }
+
+        let cutPaths = Clipboard.cutFilePaths(from: pasteboard)
+        guard !cutPaths.isEmpty else {
+            showAlert(
+                AppLocalization.localized("No cut files were found on the clipboard. Select items and choose Cut first."),
+                title: AppLocalization.localized("Nothing to Paste"),
+                style: .informational
+            )
+            return
+        }
+
+        // 过滤受保护的系统路径与已不存在的源项目（例如粘贴过一次后又点了一次）。
+        var candidates = moveCandidates(from: cutPaths)
+        candidates.removeAll { !fm.fileExists(atPath: $0.path) }
+        guard !candidates.isEmpty else {
+            showAlert(
+                AppLocalization.localized("The cut items no longer exist. Cut them again."),
+                title: AppLocalization.localized("Nothing to Paste"),
+                style: .informational
+            )
+            return
+        }
+
+        let authorized = await authorizeSourceDirectories(candidates)
+        guard !authorized.isEmpty else { return }
+
+        let destinationDir = destinationURL.standardizedFileURL
+        if !permission.hasAccess(to: destinationDir) {
+            guard await permission.promptForPermission(for: destinationDir) != nil else {
+                logger.info("用户取消目标目录授权，取消粘贴")
+                return
+            }
+        }
+        guard permission.hasAccess(to: destinationDir) else {
+            showAlert(AppLocalization.localized("RClick2 cannot access the destination folder."))
+            return
+        }
+
+        if await moveItems(authorized, to: destinationDir) {
+            Clipboard.clear(pasteboard)
+        }
     }
 
     /// 「移动到…」：弹文件夹选择器，把选中项移动到所选目录。
@@ -179,35 +242,10 @@ final class ActionService {
         }
         guard !target.isEmpty else { return }
 
-        // 过滤受保护的系统路径（与删除保持一致）
-        var candidates: [URL] = []
-        for item in target {
-            let decodedPath = item.removingPercentEncoding ?? item
-            if Utils.isProtectedFolder(decodedPath) {
-                showAlert(String(format: AppLocalization.localized("Protected system folders cannot be moved: %@"), decodedPath))
-                logger.warning("试图移动受保护的系统文件夹，操作已被阻止：\(decodedPath)")
-                continue
-            }
-            candidates.append(URL(fileURLWithPath: decodedPath))
-        }
+        let candidates = moveCandidates(from: target)
         guard !candidates.isEmpty else { return }
 
-        // 源目录授权：移动需要改动源文件所在目录
-        var authorized: [URL] = []
-        for source in candidates {
-            let dirURL = source.deletingLastPathComponent()
-            if !permission.hasAccess(to: dirURL) {
-                guard await permission.promptForPermission(for: dirURL) != nil else {
-                    logger.warning("用户取消授权，跳过移动：\(source.path)")
-                    continue
-                }
-                guard permission.hasAccess(to: dirURL) else {
-                    logger.warning("授权未覆盖目标目录，跳过移动：\(source.path)")
-                    continue
-                }
-            }
-            authorized.append(source)
-        }
+        let authorized = await authorizeSourceDirectories(candidates)
         guard !authorized.isEmpty else { return }
 
         // 选择目标目录。NSOpenPanel 返回的目录同时携带沙盒授权，
@@ -242,22 +280,66 @@ final class ActionService {
             return
         }
 
+        await moveItems(authorized, to: destinationDir)
+    }
+
+    /// 过滤受保护系统目录并转换成 URL；受保护项会弹窗提示并跳过。
+    private func moveCandidates(from paths: [String]) -> [URL] {
+        var candidates: [URL] = []
+        for item in paths {
+            let decodedPath = item.removingPercentEncoding ?? item
+            if Utils.isProtectedFolder(decodedPath) {
+                showAlert(String(format: AppLocalization.localized("Protected system folders cannot be moved: %@"), decodedPath))
+                logger.warning("试图移动受保护的系统文件夹，操作已被阻止：\(decodedPath)")
+                continue
+            }
+            candidates.append(URL(fileURLWithPath: decodedPath))
+        }
+        return candidates
+    }
+
+    /// 源文件所在目录的授权：移动需要改动源目录。用户取消的项跳过。
+    private func authorizeSourceDirectories(_ sources: [URL]) async -> [URL] {
+        var authorized: [URL] = []
+        for source in sources {
+            let dirURL = source.deletingLastPathComponent()
+            if !permission.hasAccess(to: dirURL) {
+                guard await permission.promptForPermission(for: dirURL) != nil else {
+                    logger.warning("用户取消授权，跳过移动：\(source.path)")
+                    continue
+                }
+                guard permission.hasAccess(to: dirURL) else {
+                    logger.warning("授权未覆盖目标目录，跳过移动：\(source.path)")
+                    continue
+                }
+            }
+            authorized.append(source)
+        }
+        return authorized
+    }
+
+    /// 执行移动计划：跳过已在目标目录/移入自身内部的项，冲突自动改名，后台逐项执行。
+    /// - Returns: 全部移动成功返回 true；没有可移动项或部分失败返回 false。
+    @discardableResult
+    private func moveItems(_ sources: [URL], to destinationDir: URL) async -> Bool {
+        let fm = FileManager.default
+
         // 已在目标目录内的项、以及把文件夹移进自身内部的项都跳过。
         let resolvedDestination = destinationDir.resolvingSymlinksInPath()
-        let sources = authorized.filter { source in
+        let movable = sources.filter { source in
             FileMovePlanner.canMove(source: source.resolvingSymlinksInPath(), to: resolvedDestination)
         }
-        guard !sources.isEmpty else {
+        guard !movable.isEmpty else {
             showAlert(
                 AppLocalization.localized("The selected items are already in that folder, or a folder cannot be moved into itself."),
                 title: AppLocalization.localized("Nothing to Move"),
                 style: .informational
             )
-            return
+            return false
         }
 
         // 先算好每一项的目标位置，重名时按 Finder 风格自动改名（不覆盖已有文件）。
-        let plan = sources.map { source -> FileMovePlanner.Item in
+        let plan = movable.map { source -> FileMovePlanner.Item in
             var isDir: ObjCBool = false
             _ = fm.fileExists(atPath: source.path, isDirectory: &isDir)
             let dest = FileMovePlanner.uniqueDestinationURL(
@@ -278,9 +360,10 @@ final class ActionService {
             let detail = failures.prefix(5).map { "\($0.source.lastPathComponent): \($0.reason)" }.joined(separator: "\n")
             logger.error("移动失败 \(failures.count) 项：\(detail)")
             showAlert(String(format: AppLocalization.localized("Could not move some items: %@"), detail))
-        } else {
-            logger.info("已移动 \(plan.count) 项到 \(destinationDir.path)")
+            return false
         }
+        logger.info("已移动 \(plan.count) 项到 \(destinationDir.path)")
+        return true
     }
 
     func showAirDrop(_ target: [String], _ trigger: String) async {

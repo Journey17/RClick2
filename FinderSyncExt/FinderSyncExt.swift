@@ -338,6 +338,7 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     /// 快链路动作 id：主程序离线时仍可在扩展内完成的操作（剪贴板类动作）
     private static let copyPathActionId = "copy-path"
     private static let cutActionId = "cut"
+    private static let pasteActionId = "paste"
 
     /// 「直接删除」动作 id：按住 Option 时跳过二次确认
     private static let deleteDirectActionId = "delete-direct"
@@ -685,7 +686,16 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
             return
         }
 
-        // 慢链路：删除/隐藏/取消隐藏/AirDrop 需要主程序的 bookmark 授权与执行。
+        // 「粘贴（移动到此处）」的目标不是选中项本身，而是当前 Finder 文件夹或
+        // 右键的单个文件夹；由主程序读取剪贴板并执行移动。
+        let targetPaths: [String]
+        if action.id == Self.pasteActionId {
+            targetPaths = pasteDestinationPaths()
+        } else {
+            targetPaths = itemPaths
+        }
+
+        // 慢链路：删除/隐藏/取消隐藏/AirDrop/粘贴需要主程序的 bookmark 授权与执行。
         // 是否跳过确认以菜单构建时的标记为准——标题上写了「（跳过确认）」才跳过，
         // 不在点击瞬间重新检测按键，避免标题与实际行为分叉。
         let optionPressed = menuOptionPressed
@@ -693,11 +703,39 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
         let event = ClickEventPayload(
             itemId: action.id,
             itemType: .action,
-            target: itemPaths,
+            target: targetPaths,
             trigger: getTriggerForMenuKind(),
             optionKeyPressed: optionPressed
         )
         sendClickEvent(event)
+    }
+
+    /// 粘贴目标目录：右键单个文件夹时以该文件夹为目标；其余情况（空白处、文件、
+    /// 多选、侧边栏或工具栏）用当前 Finder 窗口展示的文件夹。
+    private func pasteDestinationPaths() -> [String] {
+        let controller = FIFinderSyncController.default()
+        switch currentMenuKind {
+        case .contextualMenuForItems, .contextualMenuForSidebar:
+            let selected = controller.selectedItemURLs() ?? []
+            if selected.count == 1, let only = selected.first, isDirectoryURL(only) {
+                return [only.path]
+            }
+        default:
+            break
+        }
+        if let targetURL = controller.targetedURL() {
+            return [targetURL.path]
+        }
+        return []
+    }
+
+    private func isDirectoryURL(_ url: URL) -> Bool {
+        if url.hasDirectoryPath { return true }
+        if let values = try? url.resourceValues(forKeys: [.isDirectoryKey]),
+           values.isDirectory == true {
+            return true
+        }
+        return false
     }
 
     /// 快链路：复制全部选中项的路径（每行一个），同时写入文件 URL。

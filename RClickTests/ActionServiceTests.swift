@@ -6,6 +6,7 @@
 //  DeleteConfirmationProviding 验证授权取消、确认取消与授权→确认顺序。
 //
 
+import AppKit
 import Foundation
 import SwiftData
 import Testing
@@ -223,6 +224,31 @@ final class ActionServiceTests {
         #expect(FileManager.default.fileExists(atPath: fileB.path))
         #expect(permission.promptCalls.count == 1)          // 非死字段：只为 B 弹了一次
         #expect(confirmation.confirmCalls == [[fileA.path]]) // 确认框只拿到已授权子集
+    }
+
+    @Test func pasteMovesCutFileIntoDestinationAndClearsClipboard() async throws {
+        let (sourceDir, sourceFile) = try makeTempFile()
+        let destDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("rclick-dest-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: sourceDir)
+            try? FileManager.default.removeItem(at: destDir)
+        }
+
+        let pasteboard = NSPasteboard(name: .init("RClickTests-\(UUID().uuidString)"))
+        Clipboard.cutFiles([sourceFile.path], to: pasteboard)
+
+        let permission = MockPermission()
+        permission.hasAccessResult = true
+        let service = ActionService(state: MockState(), permission: permission, confirmation: MockConfirmation())
+
+        await service.pasteCutFiles([destDir.path], "ctx-container", pasteboard: pasteboard)
+
+        let moved = destDir.appendingPathComponent("dummy.txt")
+        #expect(FileManager.default.fileExists(atPath: moved.path))
+        #expect(!FileManager.default.fileExists(atPath: sourceFile.path))
+        #expect(Clipboard.cutFilePaths(from: pasteboard).isEmpty)
     }
 
     @Test func appEntityPersistsOpensNewInstance() throws {

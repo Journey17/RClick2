@@ -142,7 +142,8 @@ jobs:
             Ad-hoc signed local build of RClick2 for Apple silicon (`arm64`, macOS 15.6+). Built from this tag with all unit tests passing.
 
             ### What's included
-            - **Cut** — writes the selected items to the clipboard as file URLs; press ⌥⌘V in a Finder folder to move them there
+            - **Cut** — writes the selected items to the clipboard as file URLs
+            - **Paste (Move Here)** — right-click a destination folder (or the blank area inside it) to move cut items there; Finder's ⌥⌘V shortcut still works too
             - **Move to…** — picks a destination folder and moves the selected items there, auto-renaming conflicts Finder-style
             - Everything else from upstream RClick v2.3.4
 
