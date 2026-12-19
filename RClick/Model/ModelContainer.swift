@@ -105,7 +105,7 @@ class SharedDataManager {
     /// 定位容器目录并打开 ModelContainer。不做任何 trap，失败一律抛给调用方。
     static func makeSharedModelContainer() throws -> ModelContainer {
         let location = Self.storeLocation(
-            appGroupContainer: FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier),
+            appGroupContainer: SharedAppGroup.containerURL(),
             applicationSupportDirectory: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         )
         let storeURL = location.url

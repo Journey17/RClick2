@@ -10,8 +10,8 @@ enum HintClickLaunch {
     static let window: TimeInterval = 5
 
     private static var fileURL: URL? {
-        // 与主程序数据库共用同一个 App Group 标识。
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedAppGroup.identifier)?
+        // 与主程序数据库共用同一个 App Group 标识；容器不可用时返回 nil。
+        SharedAppGroup.containerURL()?
             .appendingPathComponent("hintClickLaunchAt")
     }
 
@@ -35,4 +35,27 @@ enum HintClickLaunch {
 /// Shared by both targets so launch markers and the host settings use one ID.
 nonisolated enum SharedAppGroup {
     static let identifier = "group.com.journey17.RClick2"
+
+    /// 解析可用的 App Group 容器目录。
+    ///
+    /// 未配置 App Group 的本地构建（ad-hoc 签名）里，
+    /// `containerURL(forSecurityApplicationGroupIdentifier:)` 在 macOS 上仍可能返回
+    /// 一个路径，但对应目录并不存在，随后 SwiftData 创建数据库会以 ENOENT 失败。
+    /// 因此这里额外确认目录存在且可写，否则返回 nil 让调用方回退到本地存储/defaults。
+    static func containerURL(fileManager: FileManager = .default) -> URL? {
+        guard let url = fileManager.containerURL(forSecurityApplicationGroupIdentifier: identifier) else {
+            return nil
+        }
+        return isUsableContainer(url, fileManager: fileManager) ? url : nil
+    }
+
+    static func isUsableContainer(_ url: URL?, fileManager: FileManager = .default) -> Bool {
+        guard let url else { return false }
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: url.path, isDirectory: &isDirectory),
+              isDirectory.boolValue else {
+            return false
+        }
+        return fileManager.isWritableFile(atPath: url.path)
+    }
 }
