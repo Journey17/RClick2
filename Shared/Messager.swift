@@ -119,19 +119,28 @@ struct ClickEventPayload: Codable {
     let trigger: MenuTrigger
     /// 点击时是否按住 Option。「直接删除」据此跳过确认
     let optionKeyPressed: Bool?
+    /// 「粘贴」点击时，扩展从剪贴板读到的源文件路径。
+    /// 旧版扩展不发送该字段（nil）；新版即使剪贴板为空也会发送空数组。
+    let pasteSourcePaths: [String]?
+    /// 源文件是否来自 RClick2「剪切」：true=移动，false=复制。
+    let pasteWasCut: Bool?
 
     init(
         itemId: String,
         itemType: MenuItemType,
         target: [String] = [],
         trigger: MenuTrigger,
-        optionKeyPressed: Bool? = nil
+        optionKeyPressed: Bool? = nil,
+        pasteSourcePaths: [String]? = nil,
+        pasteWasCut: Bool? = nil
     ) {
         self.itemId = itemId
         self.itemType = itemType
         self.target = target
         self.trigger = trigger
         self.optionKeyPressed = optionKeyPressed
+        self.pasteSourcePaths = pasteSourcePaths
+        self.pasteWasCut = pasteWasCut
     }
 }
 

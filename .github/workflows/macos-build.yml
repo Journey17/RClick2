@@ -137,8 +137,7 @@ jobs:
             Ad-hoc signed local build of RClick2 for Apple silicon (`arm64`, macOS 15.6+). Built from this tag with all unit tests passing.
 
             ### What's included
-            - **Cut** — writes the selected items to the clipboard as file URLs
-            - **Paste (Move Here)** — right-click a destination folder (or the blank area inside it) to move cut items there; Finder's ⌥⌘V shortcut still works too
+            - **Cut & Paste** — Cut writes selected items to the clipboard; right-click a destination folder (or its blank area) and choose Paste to move cut items or copy normally copied files; Finder's ⌥⌘V / ⌘V shortcuts still work too
             - **Move to…** — picks a destination folder and moves the selected items there, auto-renaming conflicts Finder-style
             - Everything else from upstream RClick v2.3.4
 
@@ -149,7 +148,8 @@ jobs:
                ```bash
                xattr -dr com.apple.quarantine /Applications/RClick2.app
                ```
-            4. Enable the Finder extension in **System Settings → Privacy & Security → Extensions → Added Extensions**
+            4. After replacing an older copy, restart Finder (or toggle the RClick2 extension off and on) so the updated Finder extension is loaded
+            5. Enable the Finder extension in **System Settings → Privacy & Security → Extensions → Added Extensions**
 
             ### Important notes
             - This build is **ad-hoc signed, not notarized**. Browser downloads receive a fresh quarantine flag every time, so the first-launch step has to be repeated for each newly downloaded/updated copy. Permanently removing that step requires signing with an Apple Developer ID and notarizing the app.

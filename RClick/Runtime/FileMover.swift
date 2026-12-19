@@ -85,3 +85,24 @@ nonisolated enum FileMoveExecutor {
         return failures
     }
 }
+
+/// 逐项执行复制（用于粘贴由普通复制写入剪贴板的文件）。单项失败不影响其余项。
+nonisolated enum FileCopyExecutor {
+    struct Failure: Sendable {
+        let source: URL
+        let reason: String
+    }
+
+    static func copy(_ items: [FileMovePlanner.Item]) -> [Failure] {
+        let fileManager = FileManager.default
+        var failures: [Failure] = []
+        for item in items {
+            do {
+                try fileManager.copyItem(at: item.source, to: item.destination)
+            } catch {
+                failures.append(Failure(source: item.source, reason: error.localizedDescription))
+            }
+        }
+        return failures
+    }
+}

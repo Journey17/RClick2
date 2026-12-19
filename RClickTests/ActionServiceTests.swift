@@ -243,12 +243,52 @@ final class ActionServiceTests {
         permission.hasAccessResult = true
         let service = ActionService(state: MockState(), permission: permission, confirmation: MockConfirmation())
 
-        await service.pasteCutFiles([destDir.path], "ctx-container", pasteboard: pasteboard)
+        await service.pasteFiles(
+            [destDir.path],
+            "ctx-container",
+            sourcePaths: [sourceFile.path],
+            wasCut: true,
+            pasteboard: pasteboard
+        )
 
         let moved = destDir.appendingPathComponent("dummy.txt")
         #expect(FileManager.default.fileExists(atPath: moved.path))
         #expect(!FileManager.default.fileExists(atPath: sourceFile.path))
         #expect(Clipboard.cutFilePaths(from: pasteboard).isEmpty)
+    }
+
+    @Test func pasteCopiesRegularClipboardFilesWithoutMovingSource() async throws {
+        let (sourceDir, sourceFile) = try makeTempFile()
+        let destDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("rclick-dest-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
+        let existing = destDir.appendingPathComponent("dummy.txt")
+        try Data("old".utf8).write(to: existing)
+        defer {
+            try? FileManager.default.removeItem(at: sourceDir)
+            try? FileManager.default.removeItem(at: destDir)
+        }
+
+        let pasteboard = NSPasteboard(name: .init("RClickTests-\(UUID().uuidString)"))
+        Clipboard.copyPaths([sourceFile.path], to: pasteboard)
+
+        let permission = MockPermission()
+        permission.hasAccessResult = true
+        let service = ActionService(state: MockState(), permission: permission, confirmation: MockConfirmation())
+
+        await service.pasteFiles(
+            [destDir.path],
+            "ctx-container",
+            sourcePaths: [sourceFile.path],
+            wasCut: false,
+            pasteboard: pasteboard
+        )
+
+        let copied = destDir.appendingPathComponent("dummy 2.txt")
+        #expect(FileManager.default.fileExists(atPath: sourceFile.path))
+        #expect(FileManager.default.fileExists(atPath: existing.path))
+        #expect(try String(contentsOf: copied, encoding: .utf8) == "x")
+        #expect(Clipboard.filesOnPasteboard(from: pasteboard).paths == [sourceFile.path])
     }
 
     @Test func appEntityPersistsOpensNewInstance() throws {

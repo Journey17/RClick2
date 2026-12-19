@@ -284,7 +284,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 rid: event.itemId,
                 target: event.target,
                 trigger: event.trigger.rawValue,
-                optionKeyPressed: optionKeyPressed
+                optionKeyPressed: optionKeyPressed,
+                pasteSourcePaths: event.pasteSourcePaths,
+                pasteWasCut: event.pasteWasCut
             )
         case .newFile:
             await actionService.createFile(rid: event.itemId, target: event.target)

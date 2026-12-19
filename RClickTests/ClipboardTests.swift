@@ -85,4 +85,18 @@ struct ClipboardTests {
         pasteboard.setString("/tmp/a.txt", forType: .string)
         #expect(Clipboard.cutFilePaths(from: pasteboard).isEmpty)
     }
+
+    @Test func filesOnPasteboardDistinguishesCopiedFilesFromCutFiles() {
+        let pasteboard = makePasteboard()
+
+        Clipboard.copyPaths(["/tmp/a.txt"], to: pasteboard)
+        let copied = Clipboard.filesOnPasteboard(from: pasteboard)
+        #expect(copied.paths == ["/tmp/a.txt"])
+        #expect(!copied.hasCutMarker)
+
+        Clipboard.cutFiles(["/tmp/b.txt"], to: pasteboard)
+        let cut = Clipboard.filesOnPasteboard(from: pasteboard)
+        #expect(cut.paths == ["/tmp/b.txt"])
+        #expect(cut.hasCutMarker)
+    }
 }

@@ -14,6 +14,13 @@ struct MenuCompatibilityTests {
         #expect(app.opensContainingDir == nil)
     }
 
+    @Test func legacyClickPayloadWithoutPasteFieldsStillDecodes() throws {
+        let json = #"{"itemId":"paste","itemType":"action","target":["/tmp/folder"],"trigger":"ctx-container"}"#
+        let payload = try JSONDecoder().decode(ClickEventPayload.self, from: Data(json.utf8))
+        #expect(payload.pasteSourcePaths == nil)
+        #expect(payload.pasteWasCut == nil)
+    }
+
     @Test(arguments: [nil, true, false] as [Bool?], [false, true])
     func appOptionsSurvivePersistenceAndIPC(explicit: Bool?, toolbarVisible: Bool) throws {
         let container = try SwiftData.ModelContainer(

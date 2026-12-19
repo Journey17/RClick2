@@ -406,7 +406,7 @@ extension RCAction {
         case "copy-path": return AppLocalization.localized("Copy Path")
         case "copy-file-name": return AppLocalization.localized("Copy File Name")
         case "cut": return AppLocalization.localized("Cut (⌥⌘V to move)")
-        case "paste": return AppLocalization.localized("Paste (Move Here)")
+        case "paste": return AppLocalization.localized("Paste")
         case "move-to": return AppLocalization.localized("Move to…")
         case "delete-direct": return AppLocalization.localized("Delete Direct")
         case "hide": return AppLocalization.localized("Hide")

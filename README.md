@@ -24,14 +24,14 @@ A fork of [wflixu/RClick](https://github.com/wflixu/RClick) that keeps all exist
 
 ### New in this fork
 
-- **Cut & Paste (Move Here)** — **Cut** writes the selected files/folders to the system clipboard as file URLs. To move them, right-click the destination folder (or the blank area inside the destination folder) and choose **Paste (Move Here)**; Finder's own **⌥⌘V** shortcut still works too, while plain ⌘V copies. Cut is a pure clipboard operation, so it also works when the main app is not running (the same offline fast path as Copy Path); Paste runs in the main app, asks for folder access when needed, and auto-renames conflicts Finder-style. Only items cut through RClick2 are moved.
+- **Cut & Paste** — **Cut** writes the selected files/folders to the system clipboard as file URLs; right-click the destination folder (or the blank area inside it) and choose **Paste** to move them there. **Paste** also works with files copied normally in Finder (⌘C), in which case it creates copies rather than moving the originals. Finder's own **⌥⌘V** and **⌘V** shortcuts remain compatible with the clipboard. Cut is a pure clipboard operation and still works when the main app is offline (the same offline fast path as Copy Path); Paste runs in the main app, asks for folder access when needed, and auto-renames conflicts Finder-style.
 - **Move to…** — Opens a folder picker and moves the selected items straight into the chosen folder:
   - The destination folder is granted through `NSOpenPanel` and saved as a security-scoped bookmark for later use
   - Name conflicts are auto-renamed the way Finder does (`Report.xlsx` → `Report 2.xlsx`, folder `archive.v2` → `archive.v2 2`) without overwriting anything
   - Items already in the destination folder and folders moved into themselves are skipped with a notice
   - Moves run on a background thread; cross-volume moves copy and then delete; a single failure does not affect the other items and errors are summarized at the end
 
-> Note: macOS Finder has no native "cut" clipboard marker. RClick2 marks cut file URLs with a custom pasteboard type, so ordinary files copied with ⌘C are never moved by mistake.
+> Note: macOS Finder has no native "cut" clipboard marker. RClick2 marks cut file URLs with a custom pasteboard type: **Paste** moves marked items and copies ordinary files copied with ⌘C, so copies are never moved by mistake.
 
 ### Existing features
 
@@ -116,7 +116,7 @@ RClick2/
 │   └── Shared/               # BookmarkManager, Updater, LaunchAtLogin, …
 ├── FinderSyncExt/            # Finder Sync extension
 ├── Shared/                   # Code shared by both processes
-├── RClickTests/              # Swift Testing unit tests (15 files, 66 tests)
+├── RClickTests/              # Swift Testing unit tests (15 files, 69 tests)
 ├── scripts/                  # check-localization.py
 ├── specs/                    # Design and contract docs
 └── RClick.xcodeproj

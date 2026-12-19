@@ -127,7 +127,14 @@ final class ActionService {
     // MARK: - FileActions
 
     /// 动作分发入口
-    func actionHandler(rid: String, target: [String], trigger: String, optionKeyPressed: Bool = false) async {
+    func actionHandler(
+        rid: String,
+        target: [String],
+        trigger: String,
+        optionKeyPressed: Bool = false,
+        pasteSourcePaths: [String]? = nil,
+        pasteWasCut: Bool? = nil
+    ) async {
         guard let rcitem = state.getActionItem(rid: rid) else {
             logger.warning("when actionHandler, but not have action \(rid)")
             return
@@ -141,7 +148,12 @@ final class ActionService {
         case "cut":
             cutFiles(target, trigger)
         case "paste":
-            await pasteCutFiles(target, trigger)
+            await pasteFiles(
+                target,
+                trigger,
+                sourcePaths: pasteSourcePaths,
+                wasCut: pasteWasCut
+            )
         case "move-to":
             await moveToDestination(target, trigger)
         case "delete-direct":
@@ -157,8 +169,8 @@ final class ActionService {
         }
     }
 
-    /// 「剪切」：把选中项的 file URL 写入剪贴板。可在目标文件夹右键选
-    /// 「粘贴（移动到此处）」，或到目标目录按 ⌥⌘V（Finder 移动）完成移动。
+    /// 「剪切」：把选中项的 file URL 写入剪贴板。可在目标文件夹右键选「粘贴」，
+    /// 或到目标目录按 ⌥⌘V（Finder 移动）完成移动。
     func cutFiles(_ target: [String], _ trigger: String) {
         logger.info("---- cutFiles trigger:\(trigger) target:\(target)")
         if trigger == "ctx-container" {
@@ -168,11 +180,29 @@ final class ActionService {
         Clipboard.cutFiles(target)
     }
 
-    /// 「粘贴（移动到此处）」：把「剪切」写入剪贴板的项目移动到目标目录。
+    /// 「粘贴」：把剪贴板中的文件放到目标目录。
+    /// - 通过 RClick2「剪切」的项执行移动并清空剪贴板；
+    /// - 普通 Finder ⌘C 复制的文件执行复制（不改动源文件与剪贴板）。
     /// 目标目录由扩展在点击时解析并通过 target 传入（当前文件夹或右键的单个文件夹）。
-    func pasteCutFiles(_ target: [String], _ trigger: String, pasteboard: NSPasteboard = .general) async {
-        logger.info("---- pasteCutFiles trigger:\(trigger) target:\(target)")
+    func pasteFiles(
+        _ target: [String],
+        _ trigger: String,
+        sourcePaths: [String]? = nil,
+        wasCut: Bool? = nil,
+        pasteboard: NSPasteboard = .general
+    ) async {
+        logger.info("---- pasteFiles trigger:\(trigger) target:\(target)")
         let fm = FileManager.default
+
+        // 旧版 Finder 扩展（早于 Paste 动作）点击时既不解析目标目录，也不携带
+        // 剪贴板内容；此时若继续读剪贴板只会得到误导性的空剪贴板提示。
+        guard sourcePaths != nil || wasCut != nil else {
+            showAlert(
+                AppLocalization.localized("The Finder extension is still an older version. Restart Finder (or turn the RClick2 extension off and on in System Settings) and try again."),
+                title: AppLocalization.localized("Restart Finder Extension")
+            )
+            return
+        }
 
         guard let destinationPath = target.first, !destinationPath.isEmpty else {
             showAlert(AppLocalization.localized("RClick2 cannot access the destination folder."))
@@ -187,10 +217,17 @@ final class ActionService {
             return
         }
 
-        let cutPaths = Clipboard.cutFilePaths(from: pasteboard)
-        guard !cutPaths.isEmpty else {
+        var paths = sourcePaths ?? []
+        var isCut = wasCut ?? false
+        if paths.isEmpty {
+            // 扩展未读到内容时，主程序再兜底读一次通用剪贴板。
+            let snapshot = Clipboard.filesOnPasteboard(from: pasteboard)
+            paths = snapshot.paths
+            if snapshot.hasCutMarker { isCut = true }
+        }
+        guard !paths.isEmpty else {
             showAlert(
-                AppLocalization.localized("No cut files were found on the clipboard. Select items and choose Cut first."),
+                AppLocalization.localized("No files were found on the clipboard to paste."),
                 title: AppLocalization.localized("Nothing to Paste"),
                 style: .informational
             )
@@ -198,11 +235,11 @@ final class ActionService {
         }
 
         // 过滤受保护的系统路径与已不存在的源项目（例如粘贴过一次后又点了一次）。
-        var candidates = moveCandidates(from: cutPaths)
+        var candidates = moveCandidates(from: paths)
         candidates.removeAll { !fm.fileExists(atPath: $0.path) }
         guard !candidates.isEmpty else {
             showAlert(
-                AppLocalization.localized("The cut items no longer exist. Cut them again."),
+                AppLocalization.localized("The clipboard files no longer exist."),
                 title: AppLocalization.localized("Nothing to Paste"),
                 style: .informational
             )
@@ -224,8 +261,12 @@ final class ActionService {
             return
         }
 
-        if await moveItems(authorized, to: destinationDir) {
-            Clipboard.clear(pasteboard)
+        if isCut {
+            if await moveItems(authorized, to: destinationDir) {
+                Clipboard.clear(pasteboard)
+            }
+        } else {
+            await copyItems(authorized, to: destinationDir)
         }
     }
 
@@ -363,6 +404,50 @@ final class ActionService {
             return false
         }
         logger.info("已移动 \(plan.count) 项到 \(destinationDir.path)")
+        return true
+    }
+
+    /// 执行复制计划：允许同目录内复制并自动重名；禁止把文件夹复制进自身内部。
+    @discardableResult
+    private func copyItems(_ sources: [URL], to destinationDir: URL) async -> Bool {
+        let fm = FileManager.default
+        let resolvedDestination = destinationDir.resolvingSymlinksInPath()
+        let copyable = sources.filter { source in
+            !FileMovePlanner.isSameOrDescendant(resolvedDestination, of: source.resolvingSymlinksInPath())
+        }
+        guard !copyable.isEmpty else {
+            showAlert(
+                AppLocalization.localized("A folder cannot be copied into itself."),
+                title: AppLocalization.localized("Nothing to Paste"),
+                style: .informational
+            )
+            return false
+        }
+
+        // 先算好每一项的目标位置，重名时按 Finder 风格自动改名（不覆盖已有文件）。
+        let plan = copyable.map { source -> FileMovePlanner.Item in
+            var isDir: ObjCBool = false
+            _ = fm.fileExists(atPath: source.path, isDirectory: &isDir)
+            let dest = FileMovePlanner.uniqueDestinationURL(
+                for: source,
+                in: destinationDir,
+                isDirectory: isDir.boolValue,
+                fileExists: { fm.fileExists(atPath: $0.path) }
+            )
+            return FileMovePlanner.Item(source: source, destination: dest)
+        }
+
+        let failures = await Task.detached(priority: .userInitiated) {
+            FileCopyExecutor.copy(plan)
+        }.value
+
+        if !failures.isEmpty {
+            let detail = failures.prefix(5).map { "\($0.source.lastPathComponent): \($0.reason)" }.joined(separator: "\n")
+            logger.error("复制失败 \(failures.count) 项：\(detail)")
+            showAlert(String(format: AppLocalization.localized("Could not copy some items: %@"), detail))
+            return false
+        }
+        logger.info("已复制 \(plan.count) 项到 \(destinationDir.path)")
         return true
     }
 

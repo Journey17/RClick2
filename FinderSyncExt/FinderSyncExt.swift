@@ -64,6 +64,11 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     /// 待确认的点击事件 ack 计时器
     private var pendingAckWorkItem: DispatchWorkItem?
 
+    /// 最近一次在本扩展进程内执行的「剪切」及其剪贴板 changeCount。
+    /// 粘贴时如果剪贴板未被其它操作覆盖，直接使用这里的路径并判定为移动；
+    /// 这样即使主程序跨进程读取剪贴板受阻，Cut → Paste 仍然可靠。
+    private var recentCut: (changeCount: Int, paths: [String])?
+
     // MARK: - Option 键状态
 
     /// 菜单构建时是否按住 Option。标题上的「（跳过确认）」标记和点击后是否
@@ -686,11 +691,17 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
             return
         }
 
-        // 「粘贴（移动到此处）」的目标不是选中项本身，而是当前 Finder 文件夹或
-        // 右键的单个文件夹；由主程序读取剪贴板并执行移动。
+        // 「粘贴」的目标不是选中项本身，而是当前 Finder 文件夹或右键的单个文件夹。
+        // 扩展在本进程读取剪贴板并把源路径随点击事件发给主程序，避免主程序在沙盒下
+        // 跨进程读取通用剪贴板失败；普通 Finder 复制的内容按复制处理，剪切的内容按移动处理。
         let targetPaths: [String]
+        var pasteSourcePaths: [String]?
+        var pasteWasCut: Bool?
         if action.id == Self.pasteActionId {
             targetPaths = pasteDestinationPaths()
+            let snapshot = pasteClipboardSnapshot()
+            pasteSourcePaths = snapshot.paths
+            pasteWasCut = snapshot.wasCut
         } else {
             targetPaths = itemPaths
         }
@@ -705,9 +716,25 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
             itemType: .action,
             target: targetPaths,
             trigger: getTriggerForMenuKind(),
-            optionKeyPressed: optionPressed
+            optionKeyPressed: optionPressed,
+            pasteSourcePaths: pasteSourcePaths,
+            pasteWasCut: pasteWasCut
         )
         sendClickEvent(event)
+    }
+
+    /// 读取粘贴所需的剪贴板快照。
+    /// 优先使用本扩展进程最近一次 Cut（changeCount 未变化时，避免依赖自定义类型）；
+    /// 否则读取通用剪贴板：带剪切标记为移动，普通 Finder 复制的文件 URL 为复制。
+    private func pasteClipboardSnapshot() -> (paths: [String], wasCut: Bool) {
+        let pasteboard = NSPasteboard.general
+        if let recentCut,
+           pasteboard.changeCount == recentCut.changeCount,
+           !recentCut.paths.isEmpty {
+            return (recentCut.paths, true)
+        }
+        let snapshot = Clipboard.filesOnPasteboard(from: pasteboard)
+        return (snapshot.paths, snapshot.hasCutMarker)
     }
 
     /// 粘贴目标目录：右键单个文件夹时以该文件夹为目标；其余情况（空白处、文件、
@@ -748,6 +775,7 @@ class FinderSyncExt: FIFinderSync, @unchecked Sendable {
     /// 与主程序 ActionService.cutFiles 共用 Clipboard 实现，语义不会分叉。
     private func cutFilesLocally(_ itemPaths: [String]) {
         Clipboard.cutFiles(itemPaths)
+        recentCut = (changeCount: NSPasteboard.general.changeCount, paths: itemPaths)
     }
 
     @objc private func handleAppClick(_ sender: NSMenuItem) {

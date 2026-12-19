@@ -63,17 +63,31 @@ enum Clipboard {
         pasteboard.writeObjects(items)
     }
 
-    /// 读取由 RClick2「剪切」写入的文件路径；普通复制的文件 URL 不带标记，返回空。
-    nonisolated static func cutFilePaths(from pasteboard: NSPasteboard = .general) -> [String] {
+    /// 读取剪贴板中所有文件 URL，并报告是否带有 RClick2 的剪切标记。
+    /// 普通 Finder ⌘C 写入的文件 URL 不带标记（粘贴时应复制而不是移动）。
+    nonisolated static func filesOnPasteboard(
+        from pasteboard: NSPasteboard = .general
+    ) -> (paths: [String], hasCutMarker: Bool) {
         let items = pasteboard.pasteboardItems ?? []
-        return items.compactMap { item in
-            guard item.string(forType: cutMarkerType) != nil,
-                  let fileURLString = item.string(forType: .fileURL),
+        var paths: [String] = []
+        var hasCutMarker = false
+        for item in items {
+            if item.string(forType: cutMarkerType) != nil {
+                hasCutMarker = true
+            }
+            guard let fileURLString = item.string(forType: .fileURL),
                   let url = URL(string: fileURLString),
                   url.isFileURL
-            else { return nil }
-            return url.path
+            else { continue }
+            paths.append(url.path)
         }
+        return (paths, hasCutMarker && !paths.isEmpty)
+    }
+
+    /// 读取由 RClick2「剪切」写入的文件路径；普通复制的文件 URL 不带标记，返回空。
+    nonisolated static func cutFilePaths(from pasteboard: NSPasteboard = .general) -> [String] {
+        let snapshot = filesOnPasteboard(from: pasteboard)
+        return snapshot.hasCutMarker ? snapshot.paths : []
     }
 
     nonisolated static func clear(_ pasteboard: NSPasteboard = .general) {
