@@ -108,12 +108,7 @@ jobs:
 
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "artifact/${NAME}.zip"
 
-          rm -rf dmg-staging
-          mkdir -p dmg-staging
-          ditto "$APP_PATH" "dmg-staging/RClick2.app"
-          ln -s /Applications dmg-staging/Applications
-          hdiutil create -volname "RClick2" -srcfolder dmg-staging -ov -format UDZO "artifact/${NAME}.dmg"
-          rm -rf dmg-staging
+          bash scripts/make-dmg.sh "$APP_PATH" "artifact/${NAME}.dmg" "images/dmg/background.png"
 
           (cd artifact && shasum -a 256 "${NAME}.zip" > "${NAME}.zip.sha256" && shasum -a 256 "${NAME}.dmg" > "${NAME}.dmg.sha256")
           ls -lh artifact
@@ -150,14 +145,14 @@ jobs:
             ### Installation
             1. Download and open `${{ env.PACKAGE_NAME }}.dmg` (or unzip `${{ env.PACKAGE_NAME }}.zip`)
             2. Drag **RClick2** into **Applications**
-            3. First launch only: right-click **RClick2.app** in Applications and choose **Open**, or run:
+            3. First launch of each newly downloaded copy: if macOS blocks it, allow it in **System Settings → Privacy & Security → Open Anyway**, or run:
                ```bash
                xattr -dr com.apple.quarantine /Applications/RClick2.app
                ```
             4. Enable the Finder extension in **System Settings → Privacy & Security → Extensions → Added Extensions**
 
             ### Important notes
-            - This build is **ad-hoc signed, not notarized**. macOS will warn about an unidentified developer on first launch; the steps above bypass that for local use.
+            - This build is **ad-hoc signed, not notarized**. Browser downloads receive a fresh quarantine flag every time, so the first-launch step has to be repeated for each newly downloaded/updated copy. Permanently removing that step requires signing with an Apple Developer ID and notarizing the app.
             - There is no Apple provisioning profile for the App Group, so this build stores its configuration locally in Application Support and standard defaults instead of the shared App Group container.
             - This fork uses its own bundle identifier `com.journey17.RClick2` (upstream RClick uses `cn.wflixu.RClick`).
           files: |
